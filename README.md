@@ -2,19 +2,40 @@
 
 **Uma Central de Ajuda que se escreve a partir das dúvidas dos creators.**
 
-Projeto do Desafio de Inovação do Programa de Estágio YouShop 2027, por Nathan Mota de Barros (2º semestre, Fatec São Paulo).
+## Sobre este projeto
 
-A Central Viva é uma IA que encontra as dúvidas que os creators repetem e que ainda não têm tutorial. Ela rascunha o tutorial usando só regras oficiais da YouShop, uma pessoa do time aprova e o tutorial aparece no app, na tela em que a dúvida nasce. Quando a resposta depende de uma regra que ainda não existe, a IA não inventa: leva a pergunta para a área dona da regra.
+Este repositório foi feito para o **Desafio de Inovação do Programa de Estágio YouShop 2027**. O desafio pede uma carência real do negócio da YouShop e uma solução com inteligência artificial para ela.
+
+Autor: **Nathan Mota de Barros**, estudante do 2º semestre na Fatec São Paulo.
+
+A carência escolhida é o atendimento ao creator. A Central de Ajuda quase não responde às dúvidas de quem divulga os produtos, e essas dúvidas acabam virando chamados e reclamações públicas. A **Central Viva** é uma IA que encontra as dúvidas que os creators repetem e que ainda não têm tutorial. Ela rascunha o tutorial usando só regras oficiais da YouShop, uma pessoa do time aprova e o tutorial aparece no app, na tela em que a dúvida nasce. Quando a resposta depende de uma regra que ainda não existe, a IA não inventa: leva a pergunta para a área dona da regra.
+
+Tudo aqui se baseia em dados públicos. Os números estimados estão marcados como **[palpite]**.
+
+## Links rápidos
 
 | | |
 | --- | --- |
-| 📄 Documento completo | [Central Viva: carências e solução](https://claude.ai/artifact/MPbQj3nzquqyKgjUfVBRzT) |
-| 🎞️ Apresentação | [Deck](https://claude.ai/artifact/NZ5j3q7hSa4GvgVS6yNKtr) |
-| 🧪 Protótipo do agente (passo a passo) | [online](https://claude.ai/artifact/1LvsWN7nuswoZhn9fkKvpw) · [arquivo](prototipos/central-viva-por-dentro.html) |
-| 📱 Protótipo da experiência (time + app) | [online](https://claude.ai/artifact/LwsyJBfcxh4n76XKwFwPuQ) · [arquivo](prototipos/central-viva-app.html) |
+| 🌐 Site do projeto | [nathanmotadev.github.io/central-viva](https://nathanmotadev.github.io/central-viva/) |
+| 🧪 Protótipo do agente (passo a passo) | [abrir](https://nathanmotadev.github.io/central-viva/prototipos/central-viva-por-dentro.html) |
+| 📱 Protótipo da experiência (time + app) | [abrir](https://nathanmotadev.github.io/central-viva/prototipos/central-viva-app.html) |
+| 📄 Documento da solução | [Central Viva: carências e solução](https://claude.ai/artifact/MPbQj3nzquqyKgjUfVBRzT) |
+| 🐍 Agente em Python | [agente/central_viva_agente.py](agente/central_viva_agente.py) |
 | 🔎 Evidências e fontes | [docs/evidencias.md](docs/evidencias.md) |
 
----
+## Sumário
+
+1. [O problema](#1-o-problema)
+2. [A solução](#2-a-solução)
+3. [Demonstração](#3-demonstração)
+4. [Como rodar o agente](#4-como-rodar-o-agente)
+5. [Arquitetura](#5-arquitetura)
+6. [Estrutura do repositório](#6-estrutura-do-repositório)
+7. [Como saber se funcionou](#7-como-saber-se-funcionou)
+8. [Plano em 3 etapas](#8-plano-em-3-etapas)
+9. [Ética e LGPD](#9-ética-e-lgpd)
+10. [Riscos de manutenção](#10-riscos-de-manutenção)
+11. [Fontes, limites e palpites](#11-fontes-limites-e-palpites)
 
 ## 1. O problema
 
@@ -60,18 +81,13 @@ flowchart LR
 
 Para a afiliação sem prazo, a Central Viva mostra ao creator quanto tempo aquela marca costuma levar e lembra a marca dos pedidos parados, como a YouShop já faz com amostras (7 dias).
 
-## 3. Arquitetura
+## 3. Demonstração
 
-| Parte | Tecnologia | Por quê |
-| --- | --- | --- |
-| Código | Python | Linguagem mais usada para IA, com bibliotecas prontas para cada etapa |
-| Entender e escrever texto | Modelo Claude por API (biblioteca `anthropic`) | Agrupa, classifica a lacuna e rascunha com saída em JSON fixo |
-| Dúvidas parecidas | Embeddings + PostgreSQL com pgvector | Acha dúvidas com o mesmo sentido, mesmo sem palavras em comum |
-| Contagem e regras | SQL | Conta repetições por tema e por semana; guarda cada regra com a fonte |
-| Aprovação | Tela web simples | O time lê, edita e aprova antes de publicar |
-| Publicação | Central de Ajuda + tela do app | A resposta aparece onde a dúvida nasce |
+- **Site do projeto:** [nathanmotadev.github.io/central-viva](https://nathanmotadev.github.io/central-viva/). Resume o problema e a solução e leva aos protótipos.
+- **O agente por dentro:** [abrir](https://nathanmotadev.github.io/central-viva/prototipos/central-viva-por-dentro.html). Mostra cada etapa do agente com dúvidas reais, clicável.
+- **A experiência:** [abrir](https://nathanmotadev.github.io/central-viva/prototipos/central-viva-app.html). Mostra a tela do time que aprova o rascunho e a tela do creator no app.
 
-Regra de ouro: **números e regras vêm sempre do sistema, nunca do modelo.** O modelo só entra onde é preciso entender ou escrever texto.
+Os protótipos são páginas HTML que abrem direto no navegador, sem instalar nada. O código delas está em [`prototipos/`](prototipos/).
 
 ## 4. Como rodar o agente
 
@@ -113,7 +129,37 @@ Saída do modo demonstração (completa em [`agente/saida_demo.txt`](agente/said
 
 No modo demonstração, os embeddings são calculados localmente e o banco é SQLite em memória. A lógica do pipeline é a mesma da produção, onde entram a API de embeddings e o PostgreSQL com pgvector (o SQL equivalente está comentado no código).
 
-## 5. Como saber se funcionou
+## 5. Arquitetura
+
+| Parte | Tecnologia | Por quê |
+| --- | --- | --- |
+| Código | Python | Linguagem mais usada para IA, com bibliotecas prontas para cada etapa |
+| Entender e escrever texto | Modelo Claude por API (biblioteca `anthropic`) | Agrupa, classifica a lacuna e rascunha com saída em JSON fixo |
+| Dúvidas parecidas | Embeddings + PostgreSQL com pgvector | Acha dúvidas com o mesmo sentido, mesmo sem palavras em comum |
+| Contagem e regras | SQL | Conta repetições por tema e por semana; guarda cada regra com a fonte |
+| Aprovação | Tela web simples | O time lê, edita e aprova antes de publicar |
+| Publicação | Central de Ajuda + tela do app | A resposta aparece onde a dúvida nasce |
+
+Regra de ouro: **números e regras vêm sempre do sistema, nunca do modelo.** O modelo só entra onde é preciso entender ou escrever texto.
+
+## 6. Estrutura do repositório
+
+```text
+index.html                 site do projeto (GitHub Pages, publicado da raiz da main)
+agente/
+  central_viva_agente.py   pipeline completo (demonstração ou --claude)
+  saida_demo.txt           saída esperada do modo demonstração
+  requirements.txt
+prototipos/
+  central-viva-por-dentro.html   cada etapa do agente, passo a passo
+  central-viva-app.html          a tela do time e a tela do creator
+docs/
+  evidencias.md            dados, fontes e links
+  img/                     prints e imagens usadas no site
+CLAUDE.md                  contexto e regras para quem trabalhar no projeto
+```
+
+## 7. Como saber se funcionou
 
 | Número | Hoje | Meta [palpite] |
 | --- | --- | --- |
@@ -126,25 +172,15 @@ No modo demonstração, os embeddings são calculados localmente e o banco é SQ
 
 **Teste da IA antes de ligar:** a própria pesquisa é o gabarito. A IA precisa achar as 10 lacunas e classificar certo as 5 de cada tipo. Nenhuma frase sem fonte pode ir ao ar.
 
-## 6. Viabilidade financeira
+## 8. Plano em 3 etapas
 
-> Tudo marcado **[palpite]** precisa ser trocado pelos números internos da YouShop. O volume de chamados não é público.
+| Etapa | Prazo | O que entrega |
+| --- | --- | --- |
+| 1 | Semanas 1 e 2 | Escrever à mão os 5 tutoriais "falta escrever" e levar os 5 "falta decidir" às áreas. Não precisa de IA. |
+| 2 | Semanas 3 a 6 | A IA agrupa as dúvidas e rascunha os tutoriais a partir dos chamados. |
+| 3 | Semanas 7 a 12 | A resposta aparece dentro do app, com o prazo por marca e o aviso de tutorial desatualizado. |
 
-- **IA:** menos de R$ 100 por mês em qualquer cenário. Preços oficiais da API (03/11/2026): Claude Haiku 5.5 a US$ 0,10 / 0,50 e Claude Sonnet 5.5 a US$ 2 / 10 por milhão de tokens. Classificar uma dúvida custa ~US$ 0,0001; um rascunho, ~US$ 0,08.
-- **Construção [palpite]:** ~R$ 23.100 (20 h de suporte a R$ 35/h + 320 h de dev a R$ 70/h), em 3 etapas.
-- **Revisão humana [palpite]:** ~15 min por rascunho, de R$ 175 a R$ 700 por mês.
-- **Economia [palpite]:** 8 min por atendimento e corte de 25% das dúvidas.
-- **Ponto de equilíbrio [palpite]:** ~2.000 dúvidas de creators por mês pagam o investimento em 12 meses.
-
-| Etapa | Prazo | O que entrega | Custo [palpite] |
-| --- | --- | --- | --- |
-| 1 | Semanas 1 e 2 | Escrever à mão os 5 tutoriais "falta escrever" e levar os 5 "falta decidir" às áreas. Sem IA. | ~R$ 700 |
-| 2 | Semanas 3 a 6 | IA agrupa as dúvidas e rascunha a partir dos chamados | ~R$ 5.600 |
-| 3 | Semanas 7 a 12 | Resposta dentro do app, prazo por marca, aviso de tutorial velho | ~R$ 16.800 |
-
-Se o volume for pequeno, só a Etapa 1 já reduz chamados e custa quase nada.
-
-## 7. Ética e LGPD
+## 9. Ética e LGPD
 
 - A IA só lê mensagens depois que nome, CPF, telefone e e-mail são removidos ([função `anonimizar`](agente/central_viva_agente.py)).
 - As mensagens originais são apagadas depois de um prazo [palpite: 90 dias]; fica só o resumo sem dados pessoais.
@@ -153,30 +189,19 @@ Se o volume for pequeno, só a Etapa 1 já reduz chamados e custa quase nada.
 - A IA lembra a marca, mas não aprova nem recusa nenhum creator.
 - O creator continua podendo falar com uma pessoa a qualquer momento.
 
-## 8. Riscos de manutenção
+## 10. Riscos de manutenção
 
 - **O modelo muda ou encarece:** a IA é chamada num lugar só do código; antes de trocar, roda-se de novo o teste das 10 dúvidas.
 - **Uma regra oficial muda:** cada tutorial guarda a fonte; quando a fonte muda, o tutorial volta para revisão.
 - **Um conector quebra:** alerta quando um canal passa um dia sem mensagens.
 - **Dependência de quem construiu:** código documentado, testes e uma pessoa do time como dona do sistema.
 
-## Estrutura do repositório
-
-```text
-agente/
-  central_viva_agente.py   pipeline completo (demonstração ou --claude)
-  saida_demo.txt           saída do modo demonstração
-  requirements.txt
-prototipos/
-  central-viva-por-dentro.html   cada etapa do agente, passo a passo
-  central-viva-app.html          a tela do time e a tela do creator
-docs/
-  evidencias.md            dados, fontes e links
-  img/                     prints
-```
-
-Para ver os protótipos, baixe o arquivo `.html` e abra no navegador, ou use os links online acima.
-
-## Fontes e limites
+## 11. Fontes, limites e palpites
 
 Todos os dados são públicos (Central de Ajuda, site da YouShop, Reclame Aqui, lojas de app e o PDF do desafio), coletados entre 28 e 29/11/2026. Não houve entrevistas nem acesso a dados internos. As reclamações aparecem resumidas e sem nomes. As mensagens de WhatsApp e e-mail no agente são inventadas para o teste.
+
+**Sobre os palpites:** todo número marcado **[palpite]** é estimativa minha, feita sem dados internos. Isso vale principalmente para as metas. Para virar conta exata, cada um precisa ser trocado pelo número real da YouShop, como o volume de chamados de creators por mês.
+
+---
+
+Feito por Nathan Mota de Barros para o Desafio de Inovação do Programa de Estágio YouShop 2027.
