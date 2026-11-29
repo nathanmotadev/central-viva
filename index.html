@@ -395,6 +395,20 @@ a{color:inherit}a:hover{color:#11584A}
 .hero .ctas{justify-content:center}
 .hero .stats .intro{text-align:left}
 @media (max-width:700px){.hero{width:calc(100% - 20px);border-radius:20px;box-shadow:0 0 0 5px rgba(255,255,255,.03),0 30px 80px -40px rgba(79,240,160,.4)}}
+/* ===== Abertura compacta ===== */
+.hero{padding-top:clamp(44px,5.5vw,68px)}
+.hero h1{line-height:1.08}
+.hero-top{gap:16px;padding-bottom:36px;max-width:780px}
+.hero .lead{font-size:17px;max-width:54ch}
+.hero .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hero .stats > div{padding:20px 16px 16px;text-align:center;justify-items:center;border-right:1px solid var(--line);border-bottom:0}
+.hero .stats > div:last-child{border-right:0}
+.hero .stat b{font-size:clamp(30px,3vw,40px)}
+.hero .stat p{font-size:13px;max-width:24ch}
+.hero .stat .src{display:none}
+.hero .band-note{text-align:center;padding:0 16px 18px;font-size:12px}
+@media (max-width:1020px){.hero .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .stats > div{padding-left:16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}.hero .stats > div:nth-child(2n){border-right:0}.hero .stats > div:nth-child(n+3){border-bottom:0}}
+@media (max-width:460px){.hero .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero .stat p{font-size:12.5px}}
 /* ===== Animações do protótipo ===== */
 @keyframes rise{from{transform:translateY(10px);opacity:.3}to{transform:none;opacity:1}}
 @keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
@@ -449,8 +463,8 @@ a{color:inherit}a:hover{color:#11584A}
     <div class="inner">
       <div class="hero-top">
         <span class="eyebrow">Protótipo de IA · Central Viva</span>
-        <h1>Uma dúvida entra. A <span class="hl">IA</span> devolve um tutorial com fonte.</h1>
-        <p class="lead" style="color: #DCEFE7;">O agente lê as dúvidas dos creators, tira os dados pessoais, agrupa as repetidas, confere a Central de Ajuda e rascunha só com regras oficiais. Uma pessoa aprova, e a resposta vai para a tela do app. Abaixo ele roda com 10 reclamações reais do Reclame Aqui e 5 mensagens de exemplo.</p>
+        <h1 style="font-size: clamp(34px, 4.6vw, 56px)">Uma dúvida entra. A <span class="hl">IA</span> devolve um tutorial com fonte.</h1>
+        <p class="lead" style="color: #DCEFE7;">O agente lê as dúvidas dos creators, agrupa as repetidas e rascunha tutoriais só com regras oficiais. Uma pessoa aprova antes de ir ao ar.</p>
         <div class="ctas">
           <a class="btn" href="#demo">Rodar a demo</a>
           <a class="btn light" href="#codigo">Ver o código</a>
@@ -460,12 +474,12 @@ a{color:inherit}a:hover{color:#11584A}
     <div class="grid-band">
       <div class="inner">
         <div class="stats">
-          <div class="intro"><p>Saída real do agente no modo demonstração</p><span class="note">Python, executado em 29/11/2026</span></div>
-          <div class="stat"><b>15<small> → 7</small></b><p>dúvidas viraram 7 temas.</p><span class="src">etapas 3 e 4</span></div>
+                    <div class="stat"><b>15<small> → 7</small></b><p>dúvidas viraram 7 temas.</p><span class="src">etapas 3 e 4</span></div>
           <div class="stat"><b>2<small> de 15</small></b><p>mensagens tinham dado pessoal, removido antes da IA.</p><span class="src">etapa 2</span></div>
           <div class="stat"><b>4<small> passos</small></b><p>no rascunho do saque, cada um citando a regra oficial.</p><span class="src">etapa 6</span></div>
           <div class="stat"><b>0<small> frases</small></b><p>sem fonte. O que falta vira pergunta para a área dona.</p><span class="src">regra do agente</span></div>
         </div>
+        <p class="note band-note">Saída real do agente em Python, modo demonstração, 29/11/2026</p>
       </div>
     </div>
   </header>
@@ -588,9 +602,9 @@ a{color:inherit}a:hover{color:#11584A}
               1 dia útil.", "regra": "R4"}
   ],
   "precisa_confirmar": [
-    "Prazo da reserva de garantia -> Financeiro"
+    "Prazo da reserva de garantia -&gt; Financeiro"
   ],
-  "tela_do_app": "Carteira > botão Sacar"
+  "tela_do_app": "Carteira &gt; botão Sacar"
 }</pre>
               <div class="card draft">
                 <span class="chip ok">Rascunho · aguardando aprovação</span>
