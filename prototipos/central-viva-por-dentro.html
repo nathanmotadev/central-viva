@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central Viva por dentro</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..800,100&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: céu azul de ponta a ponta; trilho da arquitetura no topo, palco do passo abaixo, código no fim. Visual único (céu e sol), sem modo escuro. */
+:root{
+  --sky:#7CC6EE; --sky-deep:#4FA9DE; --sky-pale:#CDEBFA;
+  --ink:#0D2B4A; --ink-soft:#33536F;
+  --sun:#FFD23F; --sun-soft:#FFE98F; --paper:#FFFBEA; --white:#FFFFFF;
+  --ok:#1C7C54; --ok-bg:#D5F2E3; --warn:#9A4A00; --warn-bg:#FFE3C2; --dec:#7A2E8E; --dec-bg:#F1DDF6;
+  --display:'Fraunces', Georgia, serif; --body:'Poppins', 'Segoe UI', Arial, sans-serif; --mono:'JetBrains Mono', ui-monospace, Menlo, monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--sky);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;overflow-x:hidden}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 56px}
+h1,h2,h3{font-family:var(--display);font-variation-settings:"SOFT" 100;text-wrap:balance;margin:0}
+h1{color:var(--sun);font-size:clamp(34px,6vw,60px);line-height:1.02;font-weight:800;text-shadow:0 2px 0 var(--sky-deep)}
+h2{color:var(--sun);font-size:clamp(24px,3.4vw,34px);font-weight:750;text-shadow:0 2px 0 var(--sky-deep)}
+h3{font-size:20px;font-weight:700;color:var(--ink)}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--ink)}
+.lead{max-width:62ch;font-size:16px;margin:12px 0 0}
+.hero{position:relative;display:grid;gap:10px;padding-bottom:18px}
+.sun{position:absolute;right:-30px;top:-40px;width:180px;height:180px;border-radius:50%;background:var(--sun);opacity:.9;z-index:0}
+.hero>*:not(.sun){position:relative;z-index:1}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.legend .tag{white-space:normal}
+.hero{grid-template-columns:minmax(0,1fr)}
+.tag.real{background:var(--white);color:var(--ink)}
+.tag.ex{background:var(--ink);color:var(--sun)}
+.tag.tech{background:var(--sky-pale);color:var(--ink);font-family:var(--mono);font-weight:400;font-size:11px}
+
+/* trilho */
+.rail{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:22px 0 14px}
+.node{background:var(--sky-pale);border:2px solid transparent;border-radius:18px;padding:10px 10px 12px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;display:grid;gap:4px;align-content:start;transition:background .25s,transform .25s,border-color .25s;min-width:0}
+.node .n{font-family:var(--display);font-size:22px;font-weight:800;line-height:1}
+.node .nm{font-weight:600;font-size:13px;line-height:1.25}
+.node .tk{font-family:var(--mono);font-size:10.5px;color:var(--ink-soft);line-height:1.3}
+.node.done{background:var(--white)}
+.node.done .n::after{content:" ✓";font-size:15px;color:var(--ok)}
+.node.on{background:var(--sun);border-color:var(--ink);transform:translateY(-4px);box-shadow:0 6px 0 var(--sky-deep)}
+.node:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:999px;padding:10px 20px;cursor:pointer;background:var(--ink);color:var(--sun)}
+.btn.sec{background:var(--white);color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.status{font-size:13px;color:var(--ink)}
+
+/* palco */
+.stage{background:var(--paper);border-radius:28px;padding:clamp(18px,3vw,32px);box-shadow:0 8px 0 var(--sky-deep);min-height:420px}
+.stage-head{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+.stage-head p{margin:4px 0 0;max-width:64ch;color:var(--ink-soft)}
+.panel{animation:rise .35s ease both}
+@keyframes rise{from{transform:translateY(8px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.panel,.node,.dot{animation:none!important;transition:none!important}}
+
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.col h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+.msg{background:var(--white);border-radius:14px;padding:10px 12px;font-size:13.5px;margin-bottom:8px;display:grid;gap:4px;min-width:0}
+.msg .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--ink-soft)}
+.pii{background:#FFC9C9;text-decoration:line-through;border-radius:4px;padding:0 3px}
+.mask{background:var(--ink);color:var(--sun);font-family:var(--mono);font-size:11.5px;border-radius:4px;padding:1px 5px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin-bottom:12px}
+.arrow{font-family:var(--display);font-size:26px;color:var(--sky-deep)}
+
+.cluster-wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.plot{position:relative;background:var(--sky-pale);border-radius:20px;aspect-ratio:4/3;max-width:100%;overflow:hidden}
+.dot{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid var(--ink);transition:left 1.1s cubic-bezier(.5,0,.2,1),top 1.1s cubic-bezier(.5,0,.2,1);cursor:default}
+.dot.ex{border-style:dashed}
+.clabel{position:absolute;transform:translate(-50%,-100%);font-size:12px;font-weight:600;background:var(--white);border-radius:999px;padding:2px 9px;white-space:nowrap;opacity:0;transition:opacity .4s .9s}
+.plot.grouped .clabel{opacity:1}
+.ring{position:absolute;border-radius:50%;border:2px dashed var(--ink-soft);transform:translate(-50%,-50%);opacity:0;transition:opacity .4s .9s}
+.plot.grouped .ring{opacity:.5}
+.note{font-size:12px;color:var(--ink-soft);margin-top:8px}
+
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--ink)}
+td{padding:9px 8px;border-bottom:1px solid var(--sky-pale);vertical-align:top}
+td.num{font-variant-numeric:tabular-nums;font-family:var(--mono)}
+.tbl{overflow-x:auto}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.chip.wr{background:var(--warn-bg);color:var(--warn)}
+.chip.dc{background:var(--dec-bg);color:var(--dec)}
+.bar{display:inline-block;height:8px;border-radius:4px;background:var(--sky-deep);vertical-align:middle;margin-right:6px}
+
+.draft-wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--sun-soft);border-radius:22px;padding:18px 20px;min-width:0}
+.card.white{background:var(--white)}
+.card h3{margin-bottom:10px}
+.steps{margin:0;padding-left:0;list-style:none;display:grid;gap:10px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;counter-increment:s}
+.steps li::before{content:counter(s);font-family:var(--display);font-weight:800;background:var(--ink);color:var(--sun);border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:14px}
+.src{display:inline-block;font-family:var(--mono);font-size:11px;background:var(--white);border-radius:6px;padding:1px 6px;margin-top:3px}
+.confirm{margin-top:14px;background:var(--dec-bg);border-radius:14px;padding:10px 12px;font-size:13.5px}
+.caret::after{content:"▍";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.mono{font-family:var(--mono);font-size:12.5px}
+pre{margin:0;white-space:pre;overflow:auto;font-family:var(--mono);font-size:12px;line-height:1.55}
+
+.approve{display:grid;gap:10px}
+.approve label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px}
+.approve input{margin-top:4px;accent-color:var(--ink)}
+.sqllog{background:var(--ink);color:var(--sun-soft);border-radius:16px;padding:12px 14px;max-height:200px;overflow:auto}
+.sqllog pre{font-size:11.5px}
+.row-status{font-family:var(--mono);font-size:12px}
+
+.app-wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+.phone{width:290px;max-width:100%;background:var(--ink);border-radius:40px;padding:12px;box-shadow:0 10px 0 var(--sky-deep)}
+.screen{background:#F6F8FB;border-radius:30px;min-height:540px;position:relative;overflow:hidden;color:#1B2430;font-size:13px}
+.sbar{display:flex;justify-content:space-between;padding:10px 20px 4px;font-size:11px;font-weight:600}
+.apphead{padding:8px 18px 4px;font-weight:700;font-size:17px}
+.bal{margin:10px 14px;background:#fff;border-radius:18px;padding:16px;box-shadow:0 1px 3px rgba(13,43,74,.12)}
+.bal .v{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.bal .l{font-size:12px;color:#5B6878}
+.sacar{margin-top:12px;width:100%;border:0;border-radius:12px;padding:11px;font:inherit;font-weight:600;background:#C9D0D8;color:#7A8593;cursor:not-allowed}
+.hint{margin:0 14px;background:var(--sun-soft);border:2px solid var(--sun);border-radius:14px;padding:10px 12px;font-size:12.5px;display:grid;gap:6px}
+.hint button{justify-self:start;font:inherit;font-size:12.5px;font-weight:600;background:var(--ink);color:var(--sun);border:0;border-radius:999px;padding:5px 12px;cursor:pointer}
+.list{margin:12px 14px;background:#fff;border-radius:18px;padding:6px 14px}
+.list div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #EEF1F4;font-size:12.5px}
+.list div:last-child{border:0}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 30px 30px;padding:16px 18px 20px;box-shadow:0 -6px 20px rgba(13,43,74,.2);transform:translateY(105%);transition:transform .35s ease;max-height:82%;overflow:auto}
+.sheet.open{transform:none}
+.sheet h5{margin:0 0 8px;padding-right:30px;font-family:var(--display);font-size:17px}
+.sheet ul{margin:0 0 8px;padding-left:18px;display:grid;gap:5px}
+.sheet .x{position:absolute;right:12px;top:10px;border:0;background:#EEF1F4;border-radius:50%;width:28px;height:28px;cursor:pointer;font:inherit}
+.toggle{display:inline-flex;background:var(--white);border-radius:999px;padding:4px;gap:4px;margin-bottom:12px}
+.toggle button{font:inherit;font-size:13px;font-weight:600;border:0;border-radius:999px;padding:6px 16px;cursor:pointer;background:transparent;color:var(--ink)}
+.toggle button[aria-pressed="true"]{background:var(--ink);color:var(--sun)}
+.bullets{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.bullets li{background:var(--white);border-radius:14px;padding:10px 14px}
+
+/* código */
+.code-sec{margin-top:44px;display:grid;gap:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:inherit;font-weight:600;font-size:13px;border:0;border-radius:999px;padding:8px 16px;cursor:pointer;background:var(--sky-pale);color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--sun)}
+.codebox{background:var(--ink);color:#E6F1FA;border-radius:22px;padding:18px;max-height:560px;overflow:auto}
+.codebox .c{color:#8FB6D6}.codebox .s{color:var(--sun-soft)}.codebox .k{color:#FF9F9F}
+.stack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stack .card{padding:14px 16px}
+.stack b{display:block;font-family:var(--display);font-size:17px;margin-bottom:4px}
+.stack p{margin:0;font-size:13px}
+footer{margin-top:32px;font-size:12px;color:var(--ink)}
+
+@media (max-width:900px){
+  .rail{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cluster-wrap,.draft-wrap{grid-template-columns:minmax(0,1fr)}
+  .stack{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .rail{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .pair .arrow{transform:rotate(90deg);justify-self:center}
+  .app-wrap{grid-template-columns:minmax(0,1fr);justify-items:center}
+  .stack{grid-template-columns:minmax(0,1fr)}
+  .sun{width:120px;height:120px;right:-20px;top:-30px}
+}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="sun" aria-hidden="true"></div>
+    <span class="eyebrow">Central Viva · protótipo do agente</span>
+    <h1>Uma dúvida entra.<br>Um tutorial sai.</h1>
+    <p class="lead">Clique em <b>Próximo passo</b> e acompanhe as dúvidas reais de creators passando por cada parte da arquitetura, da mensagem no WhatsApp até a tela da Carteira no app.</p>
+    <div class="legend">
+      <span class="tag real">● Real: reclamações de creators no Reclame Aqui e regras da Central de Ajuda</span>
+      <span class="tag ex">◌ Exemplo: mensagens de WhatsApp e e-mail, telas e números de semelhança</span>
+    </div>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="Arquitetura"></nav>
+
+  <div class="controls">
+    <button class="btn" id="next" type="button">Próximo passo ▸</button>
+    <button class="btn sec" id="all" type="button">Rodar tudo</button>
+    <button class="btn ghost" id="reset" type="button">Recomeçar</button>
+    <span class="status" id="status" aria-live="polite"></span>
+  </div>
+
+  <section class="stage" id="stage" aria-live="polite"></section>
+
+  <section class="code-sec" id="codigo">
+    <h2>Por dentro do código</h2>
+    <p class="lead" style="margin:0">O mesmo pipeline existe como um programa Python de verdade. Ele rodou em 29/11/2026 no modo demonstração (sem internet e sem chave de API), e a saída abaixo é a real. Com <span class="mono">--claude</span>, o passo 6 chama o Claude pela API.</p>
+    <div class="stack">
+      <div class="card"><b>Python</b><p>Orquestra o pipeline: anonimiza, agrupa, compara e salva.</p></div>
+      <div class="card"><b>Claude (API)</b><p>Escreve o rascunho em JSON, só com as regras oficiais e citando a fonte.</p></div>
+      <div class="card"><b>PostgreSQL + pgvector</b><p>Guarda mensagens, temas e rascunhos, e acha as dúvidas mais parecidas pelo vetor.</p></div>
+      <div class="card"><b>Tela de aprovação</b><p>Uma pessoa confere as fontes e aprova antes de publicar.</p></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-t="out" id="tab-out" type="button">Saída real da execução</button>
+      <button role="tab" aria-selected="false" data-t="code" id="tab-code" type="button">central_viva_agente.py</button>
+    </div>
+    <div class="codebox"><pre id="codepre"></pre></div>
+  </section>
+
+  <footer>Fontes: Reclame Aqui da YouShop (10 reclamações de creators, out/2025 a nov/2026, lidas em 28 e 29/11/2026) e Central de Ajuda (ajuda.youshop.co, lida em 28 e 29/11/2026). Protótipo de Nathan Mota de Barros para o Desafio de Inovação YouShop 2027.</footer>
+</div>
+
+<script id="py-code" type="text/plain">"""
+Central Viva - agente que transforma dúvidas repetidas de creators em tutoriais.
+
+Pipeline (o mesmo da arquitetura):
+  1. entrada      -> mensagens de WhatsApp, e-mail e Reclame Aqui
+  2. anonimizar   -> tira nome, telefone, e-mail e CPF antes de qualquer IA
+  3. embeddings   -> cada mensagem vira um vetor (produção: PostgreSQL + pgvector)
+  4. agrupar      -> mensagens parecidas viram um "tema"
+  5. comparar     -> o tema já tem tutorial na Central de Ajuda? tem regra oficial?
+  6. rascunhar    -> Claude escreve o tutorial usando SÓ regras oficiais, com fonte
+  7. aprovar      -> uma pessoa aprova; status salvo em SQL
+  8. publicar     -> tutorial vai para a Central e para a tela do app
+
+Como rodar:
+  python central_viva_agente.py            # modo demonstração (sem internet, sem chave)
+  ANTHROPIC_API_KEY=... python central_viva_agente.py --claude   # rascunho escrito pelo Claude
+
+No modo demonstração, os embeddings são calculados localmente (trigramas de letras)
+e o rascunho sai de um modelo de texto fixo. A lógica do pipeline é a mesma.
+"""
+import json, math, os, re, sqlite3, sys, unicodedata
+from collections import Counter
+
+# ---------------------------------------------------------------- 1. ENTRADA
+# canal "reclame_aqui": resumo de reclamações reais (out/2025 a nov/2026), sem nomes.
+# canal "whatsapp"/"email": mensagens de EXEMPLO, inventadas para o teste.
+MENSAGENS = [
+    ("reclame_aqui", "07/10/2026", "Não consigo sacar R$ 15,00 que tenho disponível na plataforma. Estou com dificuldade para fazer vendas e esse dinheiro faz diferença."),
+    ("reclame_aqui", "05/11/2026", "Não consigo realizar o saque do meu saldo e também não me aceitam na vitrine de afiliados."),
+    ("reclame_aqui", "08/10/2026", "Preciso configurar meus dados bancários para receber e não tenho retorno."),
+    ("reclame_aqui", "06/11/2026", "Fiz a solicitação de afiliação a uma marca no dia 30 e não tive retorno sobre a afiliação."),
+    ("reclame_aqui", "08/12/2025", "Quero me afiliar e não consigo, a afiliação não sai. Preciso de retorno urgente."),
+    ("reclame_aqui", "05/11/2026", "Comecei agora nesse mundo de creator e não entendo o link 2YOU de divulgação nem os links personalizados."),
+    ("reclame_aqui", "05/12/2025", "Não encontro meu link de divulgação no app."),
+    ("reclame_aqui", "29/10/2026", "Fui aprovada pela marca mas não consegui entrar no grupo de WhatsApp da marca e o e-mail da marca não responde."),
+    ("reclame_aqui", "14/10/2026", "Não sei como criar cupom de desconto e meus clientes estão pedindo, preciso de ajuda urgente."),
+    ("reclame_aqui", "06/10/2026", "Tenho dúvidas sobre amostra: qual o limite de amostras e o prazo para chegar?"),
+    ("whatsapp", "exemplo", "Oi, aqui é a Júlia Souza, meu número é (11) 98765-4321. Tenho R$ 12 de saldo e o botão de sacar não funciona, não dá pra clicar."),
+    ("email", "exemplo", "Olá, sou o Pedro (pedro.lima@email.com, CPF 123.456.789-00). Por que não consigo sacar meu saldo? O botão de saque fica cinza."),
+    ("whatsapp", "exemplo", "Onde eu cadastro minha conta bancária pra receber as comissões? Não acho os dados bancários."),
+    ("email", "exemplo", "Pedi afiliação numa marca faz uma semana e continua pendente, sem retorno. Quanto tempo demora a afiliação?"),
+    ("whatsapp", "exemplo", "Cadê o meu link de divulgação? Quero colocar na bio e não encontro o link."),
+]
+
+# ------------------------------------------------- base oficial (Central de Ajuda)
+TUTORIAIS = {
+    "Como criar meu link 2YOU": "criar link 2YOU página de links do creator bio redes sociais links personalizados",
+    "Como criar cupom de desconto": "criar cupom de desconto limite máximo de desconto definido pela marca clientes",
+    "Como solicitar e acompanhar uma amostra": "solicitar amostra acompanhar amostra limite de amostras prazo de envio",
+    "Como se afiliar a uma marca da vitrine": "afiliar marca vitrine pedido pendente até o produtor aprovar ou rejeitar",
+    "Guia do app YouShop Creators": "guia do app creators passo a passo afiliação saque carteira cupom link reserva de garantia",
+}
+# Cada regra: texto oficial + fonte. Regra com "falta" = a Central não define isso.
+REGRAS = [
+    {"id": "R1", "tema": "saque", "texto": "O saque mínimo é de R$ 20,00.", "fonte": "Guia do app YouShop Creators"},
+    {"id": "R2", "tema": "saque", "texto": "Cada saque abaixo de R$ 10.000,00 tem taxa de R$ 3,67. Acima disso, é grátis.", "fonte": "Guia do app YouShop Creators"},
+    {"id": "R3", "tema": "saque", "texto": "Venda no cartão de crédito fica disponível em D+30. Venda por Pix ou boleto, em D+2.", "fonte": "Primeiros passos para se afiliar a um produto"},
+    {"id": "R4", "tema": "saque", "texto": "Pedido de saque até 12h é pago em até 1 dia útil; depois das 12h, no próximo dia útil.", "fonte": "Guia do app YouShop Creators"},
+    {"id": "R5", "tema": "saque", "texto": "A YouShop retém 1% das vendas como reserva de garantia.", "fonte": "Guia do app YouShop Creators",
+     "falta": "Prazo de liberação da reserva nas primeiras vendas", "area": "Financeiro"},
+    {"id": "R6", "tema": "afiliacao", "texto": "A afiliação pode ser automática ou depender da aprovação da marca.", "fonte": "Guia do app YouShop Creators",
+     "falta": "Prazo máximo para a marca responder a um pedido de afiliação", "area": "Comercial"},
+    {"id": "R7", "tema": "banco", "texto": "Para sacar, é preciso ter uma conta bancária cadastrada.", "fonte": "Guia do app YouShop Creators",
+     "falta": "Passo a passo de onde cadastrar a conta no app", "area": "Produto"},
+    {"id": "R9", "tema": "cupom", "texto": "O desconto máximo do cupom é definido pela marca (ex.: até 20%).", "fonte": "Guia do app YouShop Creators"},
+    {"id": "R10", "tema": "amostra", "texto": "Cada creator pode pedir até 5 amostras; a marca tem 7 dias para aprovar.", "fonte": "Como gerenciar solicitações de amostra de Creators"},
+    {"id": "R11", "tema": "marca", "texto": "Marcas podem criar grupos e convites para seus creators.", "fonte": "Tutoriais do lado da marca sobre afiliados",
+     "falta": "Canal oficial quando a marca que aprovou o creator não responde", "area": "Comercial"},
+    {"id": "R8", "tema": "link", "texto": "O link de divulgação fica em 'Links de divulgação', abaixo de 'Minhas vendas'.", "fonte": "Resposta oficial da YouShop no Reclame Aqui (05/11/2026)"},
+]
+PALAVRAS_TEMA = {  # só para ligar tema -> regras; quem agrupa são os vetores
+    "saque": ["saque", "sacar", "saldo"], "afiliacao": ["afiliação", "afiliar"],
+    "banco": ["bancária", "bancários", "conta"], "link": ["link"],
+    "cupom": ["cupom"], "amostra": ["amostra"], "marca": ["grupo", "marca não responde", "e-mail da marca"],
+}
+
+# ------------------------------------------------------------- 2. ANONIMIZAR
+def anonimizar(t):
+    t = re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[E-MAIL]", t)
+    t = re.sub(r"\d{3}\.\d{3}\.\d{3}-\d{2}", "[CPF]", t)
+    t = re.sub(r"\(?\d{2}\)?\s?9?\d{4}-?\d{4}", "[TELEFONE]", t)
+    t = re.sub(r"(aqui é (?:a|o)|sou (?:a|o)|meu nome é)\s+[A-ZÁÉÍÓÚ][a-záéíóúãõç]+(?:\s[A-ZÁÉÍÓÚ][a-záéíóúãõç]+)?",
+               r"\1 [NOME]", t)
+    return t
+
+# ------------------------------------------------------------- 3. EMBEDDINGS
+def _norm(t):
+    t = unicodedata.normalize("NFKD", t.lower())
+    return "".join(c for c in t if not unicodedata.combining(c))
+
+PARADAS = set(_norm(_t) for _t in ("a o e de do da que não no na me meu minha um uma para pra com por os as se eu é tem em mas nem "
+              "preciso ajuda urgente retorno consigo sei como estou tenho também quero nao").split())
+SINONIMOS = {"sacar": "saque", "saldo": "saque", "carteira": "saque", "afiliar": "afiliacao",
+             "bancaria": "banco", "bancarios": "banco", "conta": "banco", "receber": "banco",
+             "divulgacao": "link", "links": "link", "2you": "link"}
+
+def embed(texto):
+    """Demonstração: vetor de palavras (radical + sinônimos do creator).
+    Produção: API de embeddings -> coluna vector do pgvector."""
+    v = Counter()
+    for p in re.findall(r"[a-z0-9]+", _norm(texto)):
+        if p in PARADAS or len(p) < 3:
+            continue
+        v[SINONIMOS.get(p, p[:5])] += 1
+    n = math.sqrt(sum(x * x for x in v.values())) or 1
+    return {k: x / n for k, x in v.items()}
+
+def cos(a, b):
+    return sum(x * b.get(k, 0) for k, x in a.items())
+
+# ------------------------------------------------------------- 4. AGRUPAR
+def agrupar(vetores, limiar=0.20):
+    grupos = []  # cada grupo: lista de índices
+    for i, v in enumerate(vetores):
+        melhor, nota = None, 0
+        for g in grupos:
+            s = sum(cos(v, vetores[j]) for j in g) / len(g)
+            if s > nota:
+                melhor, nota = g, s
+        if melhor is not None and nota >= limiar:
+            melhor.append(i)
+        else:
+            grupos.append([i])
+    return grupos
+
+# ------------------------------------------------------------- 5. COMPARAR
+def regras_do_tema(textos):
+    tudo = _norm(" ".join(textos))
+    temas = [t for t, ps in PALAVRAS_TEMA.items() if any(_norm(p) in tudo for p in ps)]
+    tema = max(temas, key=lambda t: sum(tudo.count(_norm(p)) for p in PALAVRAS_TEMA[t])) if temas else None
+    return tema, [r for r in REGRAS if r["tema"] == tema]
+
+def comparar(textos, regras):
+    """Situação do tema:
+       ja_existe      -> há tutorial próprio e nenhuma regra faltando: só levar para a tela do app
+       falta_escrever -> há regra oficial, mas não há tutorial próprio: a IA rascunha
+       falta_decidir  -> a resposta depende de uma regra que a YouShop não definiu: vai para a área dona"""
+    centro = embed(" ".join(textos))
+    tut, nota = max(((t, cos(centro, embed(d))) for t, d in TUTORIAIS.items()), key=lambda x: x[1])
+    proprio = tut != "Guia do app YouShop Creators" and nota >= 0.30
+    faltas = [r for r in regras if r.get("falta")]
+    completas = [r for r in regras if not r.get("falta")]
+    if proprio and not faltas:
+        return "ja_existe", tut, nota, faltas
+    if completas and not proprio:
+        return "falta_escrever", tut, nota, faltas
+    if faltas:
+        return "falta_decidir", tut, nota, faltas
+    return "ja_existe" if proprio else "falta_decidir", tut, nota, faltas
+
+# ------------------------------------------------------------- 6. RASCUNHAR
+ESQUEMA = {
+    "type": "object",
+    "properties": {
+        "titulo": {"type": "string"},
+        "passos": {"type": "array", "items": {"type": "object", "properties": {
+            "texto": {"type": "string"}, "regra": {"type": "string"}},
+            "required": ["texto", "regra"], "additionalProperties": False}},
+        "precisa_confirmar": {"type": "array", "items": {"type": "string"}},
+        "tela_do_app": {"type": "string"},
+    },
+    "required": ["titulo", "passos", "precisa_confirmar", "tela_do_app"],
+    "additionalProperties": False,
+}
+
+def rascunhar_com_claude(duvidas, regras):
+    import anthropic  # pip install anthropic
+    cliente = anthropic.Anthropic()
+    prompt = (
+        "Você escreve tutoriais curtos da Central de Ajuda da YouShop para creators iniciantes.\n"
+        "Use SOMENTE as regras oficiais abaixo. Cada passo cita o id da regra usada.\n"
+        "Se a dúvida pedir algo que nenhuma regra responde, NÃO invente: coloque em precisa_confirmar.\n\n"
+        f"Dúvidas (anonimizadas):\n{json.dumps(duvidas, ensure_ascii=False, indent=1)}\n\n"
+        f"Regras oficiais:\n{json.dumps(regras, ensure_ascii=False, indent=1)}"
+    )
+    resp = cliente.messages.create(
+        model="claude-opus-5-5", max_tokens=16000,
+        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": ESQUEMA}},
+        messages=[{"role": "user", "content": prompt}],
+    )
+    if resp.stop_reason == "refusal":
+        raise RuntimeError("O modelo recusou o pedido")
+    return json.loads(next(b.text for b in resp.content if b.type == "text"))
+
+def rascunhar_demo(duvidas, regras):
+    """Mesmo formato de saída do Claude, montado direto das regras (para rodar sem chave)."""
+    return {
+        "titulo": "Por que não consigo sacar meu saldo?",
+        "passos": [{"texto": r["texto"], "regra": r["id"]} for r in regras if not r.get("falta")],
+        "precisa_confirmar": [f'{r["falta"]} -> {r["area"]}' for r in regras if r.get("falta")],
+        "tela_do_app": "Carteira > botão Sacar (quando estiver desativado)",
+    }
+
+# ------------------------------------------------------------- 7. SQL
+SQL = """
+CREATE TABLE mensagem (id INTEGER PRIMARY KEY, canal TEXT, data TEXT, texto_anonimo TEXT, tema_id INTEGER);
+CREATE TABLE tema (id INTEGER PRIMARY KEY, nome TEXT, qtd INTEGER, situacao TEXT, tutorial_proximo TEXT);
+CREATE TABLE rascunho (id INTEGER PRIMARY KEY, tema_id INTEGER, json TEXT, status TEXT, aprovado_por TEXT);
+"""
+# Em produção (PostgreSQL + pgvector) a mensagem também guarda o vetor:
+#   ALTER TABLE mensagem ADD COLUMN vetor vector(1024);
+#   SELECT id FROM mensagem ORDER BY vetor <=> :vetor_nova LIMIT 10;   -- vizinhos mais parecidos
+
+def main():
+    usar_claude = "--claude" in sys.argv
+    db = sqlite3.connect(":memory:"); db.executescript(SQL)
+
+    print("== 1-2. Entrada anonimizada ==")
+    limpas = [(c, d, anonimizar(t)) for c, d, t in MENSAGENS]
+    for (c, d, t), (_, _, l) in zip(MENSAGENS, limpas):
+        if t != l:
+            print(f"  [{c}] {l}")
+    print(f"  {len(limpas)} mensagens, {sum(t != l for (_,_,t),(_,_,l) in zip(MENSAGENS, limpas))} tinham dado pessoal\n")
+
+    print("== 3-4. Embeddings e agrupamento ==")
+    vetores = [embed(l) for _, _, l in limpas]
+    grupos = sorted(agrupar(vetores), key=len, reverse=True)
+    print(f"  {len(vetores)} vetores -> {len(grupos)} temas")
+
+    print("\n== 5. Comparação com a Central ==")
+    alvo = None
+    for gid, g in enumerate(grupos, 1):
+        textos = [limpas[i][2] for i in g]
+        tema, regras = regras_do_tema(textos)
+        situacao, tut, nota, faltas = comparar(textos, regras)
+        if not regras and situacao != "ja_existe":
+            situacao = "falta_decidir"
+        nome = tema or "outro"
+        db.execute("INSERT INTO tema VALUES (?,?,?,?,?)", (gid, nome, len(g), situacao, tut))
+        for i in g:
+            db.execute("INSERT INTO mensagem (canal,data,texto_anonimo,tema_id) VALUES (?,?,?,?)", (*limpas[i], gid))
+        perto = f"'{tut}' ({nota:.2f})" if nota >= 0.1 else "nenhum tutorial parecido"
+        print(f"  tema {gid}: {nome:<10} {len(g)} msg  -> {situacao:<15} mais perto: {perto}")
+        if nome == "saque" and alvo is None:
+            alvo = (gid, textos, regras)
+
+    print("\n== 6. Rascunho do tema mais repetido sem tutorial (saque) ==")
+    gid, textos, regras = alvo
+    rasc = rascunhar_com_claude(textos, regras) if usar_claude else rascunhar_demo(textos, regras)
+    print(json.dumps(rasc, ensure_ascii=False, indent=2))
+    db.execute("INSERT INTO rascunho (tema_id,json,status) VALUES (?,?,?)", (gid, json.dumps(rasc, ensure_ascii=False), "aguardando_aprovacao"))
+
+    print("\n== 7. Aprovação humana ==")
+    db.execute("UPDATE rascunho SET status='aprovado', aprovado_por='suporte' WHERE tema_id=?", (gid,))
+    db.execute("UPDATE rascunho SET status='publicado' WHERE tema_id=? AND status='aprovado'", (gid,))
+    for linha in db.execute("SELECT r.id, t.nome, r.status, r.aprovado_por FROM rascunho r JOIN tema t ON t.id=r.tema_id"):
+        print("  rascunho", linha)
+
+    print("\n== 8. Publicação ==")
+    print(f"  Central de Ajuda: '{rasc['titulo']}'")
+    print(f"  App: {rasc['tela_do_app']}")
+
+if __name__ == "__main__":
+    main()
+</script>
+<script id="py-out" type="text/plain">== 1-2. Entrada anonimizada ==
+  [whatsapp] Oi, aqui é a [NOME], meu número é [TELEFONE]. Tenho R$ 12 de saldo e o botão de sacar não funciona, não dá pra clicar.
+  [email] Olá, sou o [NOME] ([E-MAIL], CPF [CPF]). Por que não consigo sacar meu saldo? O botão de saque fica cinza.
+  15 mensagens, 2 tinham dado pessoal
+
+== 3-4. Embeddings e agrupamento ==
+  15 vetores -> 7 temas
+
+== 5. Comparação com a Central ==
+  tema 1: saque      4 msg  -> falta_escrever  mais perto: 'Guia do app YouShop Creators' (0.43)
+  tema 2: afiliacao  3 msg  -> falta_decidir   mais perto: 'Como se afiliar a uma marca da vitrine' (0.20)
+  tema 3: link       3 msg  -> ja_existe       mais perto: 'Como criar meu link 2YOU' (0.83)
+  tema 4: banco      2 msg  -> falta_decidir   mais perto: nenhum tutorial parecido
+  tema 5: marca      1 msg  -> falta_decidir   mais perto: 'Como se afiliar a uma marca da vitrine' (0.31)
+  tema 6: cupom      1 msg  -> ja_existe       mais perto: 'Como criar cupom de desconto' (0.55)
+  tema 7: amostra    1 msg  -> ja_existe       mais perto: 'Como solicitar e acompanhar uma amostra' (0.68)
+
+== 6. Rascunho do tema mais repetido sem tutorial (saque) ==
+{
+  "titulo": "Por que não consigo sacar meu saldo?",
+  "passos": [
+    {
+      "texto": "O saque mínimo é de R$ 20,00.",
+      "regra": "R1"
+    },
+    {
+      "texto": "Cada saque abaixo de R$ 10.000,00 tem taxa de R$ 3,67. Acima disso, é grátis.",
+      "regra": "R2"
+    },
+    {
+      "texto": "Venda no cartão de crédito fica disponível em D+30. Venda por Pix ou boleto, em D+2.",
+      "regra": "R3"
+    },
+    {
+      "texto": "Pedido de saque até 12h é pago em até 1 dia útil; depois das 12h, no próximo dia útil.",
+      "regra": "R4"
+    }
+  ],
+  "precisa_confirmar": [
+    "Prazo de liberação da reserva nas primeiras vendas -> Financeiro"
+  ],
+  "tela_do_app": "Carteira > botão Sacar (quando estiver desativado)"
+}
+
+== 7. Aprovação humana ==
+  rascunho (1, 'saque', 'publicado', 'suporte')
+
+== 8. Publicação ==
+  Central de Ajuda: 'Por que não consigo sacar meu saldo?'
+  App: Carteira > botão Sacar (quando estiver desativado)
+</script>
+<script>
+const NODES=[
+ {nm:"Entrada",tk:"WhatsApp · e-mail · Reclame Aqui"},
+ {nm:"Anonimizar",tk:"Python (regex)"},
+ {nm:"Agrupar",tk:"embeddings + pgvector"},
+ {nm:"Comparar com a Central",tk:"busca vetorial"},
+ {nm:"Rascunhar",tk:"Claude API · JSON"},
+ {nm:"Aprovar",tk:"tela web + SQL"},
+ {nm:"Publicar no app",tk:"Central + Carteira"}
+];
+// canal, data, texto, tema, real?
+const MSG=[
+ ["Reclame Aqui","07/10/2026","Não consigo sacar R$ 15,00 que tenho disponível na plataforma. Estou com dificuldade para fazer vendas e esse dinheiro faz diferença.","saque",1],
+ ["Reclame Aqui","05/11/2026","Não consigo realizar o saque do meu saldo e também não me aceitam na vitrine de afiliados.","saque",1],
+ ["Reclame Aqui","08/10/2026","Preciso configurar meus dados bancários para receber e não tenho retorno.","banco",1],
+ ["Reclame Aqui","06/11/2026","Fiz a solicitação de afiliação a uma marca no dia 30 e não tive retorno sobre a afiliação.","afiliacao",1],
+ ["Reclame Aqui","08/12/2025","Quero me afiliar e não consigo, a afiliação não sai. Preciso de retorno urgente.","afiliacao",1],
+ ["Reclame Aqui","05/11/2026","Comecei agora nesse mundo de creator e não entendo o link 2YOU de divulgação nem os links personalizados.","link",1],
+ ["Reclame Aqui","05/12/2025","Não encontro meu link de divulgação no app.","link",1],
+ ["Reclame Aqui","29/10/2026","Fui aprovada pela marca mas não consegui entrar no grupo de WhatsApp da marca e o e-mail da marca não responde.","marca",1],
+ ["Reclame Aqui","14/10/2026","Não sei como criar cupom de desconto e meus clientes estão pedindo, preciso de ajuda urgente.","cupom",1],
+ ["Reclame Aqui","06/10/2026","Tenho dúvidas sobre amostra: qual o limite de amostras e o prazo para chegar?","amostra",1],
+ ["WhatsApp","exemplo","Oi, aqui é a Júlia Souza, meu número é (11) 98765-4321. Tenho R$ 12 de saldo e o botão de sacar não funciona, não dá pra clicar.","saque",0],
+ ["E-mail","exemplo","Olá, sou o Pedro (pedro.lima@email.com, CPF 123.456.789-00). Por que não consigo sacar meu saldo? O botão de saque fica cinza.","saque",0],
+ ["WhatsApp","exemplo","Onde eu cadastro minha conta bancária pra receber as comissões? Não acho os dados bancários.","banco",0],
+ ["E-mail","exemplo","Pedi afiliação numa marca faz uma semana e continua pendente, sem retorno. Quanto tempo demora a afiliação?","afiliacao",0],
+ ["WhatsApp","exemplo","Cadê o meu link de divulgação? Quero colocar na bio e não encontro o link.","link",0]
+];
+const TEMAS={
+ saque:{nome:"Saque não libera",cor:"#FFD23F",x:24,y:30,sit:"wr",tut:"Guia do app YouShop Creators (só um trecho)",nota:.43,acao:"A IA rascunha um tutorial próprio"},
+ afiliacao:{nome:"Afiliação sem resposta",cor:"#FF9F7A",x:72,y:26,sit:"dc",tut:"Como se afiliar a uma marca da vitrine",nota:.20,acao:"Comercial define o prazo da marca"},
+ link:{nome:"Link de divulgação",cor:"#8EE3B5",x:30,y:74,sit:"ok",tut:"Como criar meu link 2YOU",nota:.83,acao:"Mostrar o tutorial na tela de links"},
+ banco:{nome:"Dados bancários",cor:"#C7A4FF",x:72,y:70,sit:"dc",tut:"nenhum tutorial parecido",nota:0,acao:"Produto confirma o passo a passo"},
+ marca:{nome:"Marca não responde",cor:"#F7A8D0",x:88,y:48,sit:"dc",tut:"Como se afiliar a uma marca da vitrine",nota:.31,acao:"Comercial define o canal oficial"},
+ cupom:{nome:"Cupom",cor:"#FFFFFF",x:52,y:52,sit:"ok",tut:"Como criar cupom de desconto",nota:.55,acao:"Mostrar o tutorial na tela de cupom"},
+ amostra:{nome:"Amostra",cor:"#9FD7FF",x:10,y:52,sit:"ok",tut:"Como solicitar e acompanhar uma amostra",nota:.68,acao:"Mostrar o tutorial na tela de amostras"}
+};
+const ORDEM=["saque","afiliacao","link","banco","marca","cupom","amostra"];
+const SIT={ok:["Já existe","ok"],wr:["Falta escrever","wr"],dc:["Falta decidir","dc"]};
+const PASSOS=[
+ {t:"O saque mínimo é de R$ 20,00. Se o seu saldo é menor, o botão Sacar fica desativado.",r:"R1 · Guia do app YouShop Creators"},
+ {t:"Cada saque abaixo de R$ 10.000,00 tem taxa de R$ 3,67. Acima disso, é grátis.",r:"R2 · Guia do app YouShop Creators"},
+ {t:"Venda no cartão de crédito fica disponível em D+30. Venda por Pix ou boleto, em D+2.",r:"R3 · Primeiros passos para se afiliar a um produto"},
+ {t:"Pedido de saque até 12h é pago em até 1 dia útil. Depois das 12h, no próximo dia útil.",r:"R4 · Guia do app YouShop Creators"}
+];
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=s=>document.querySelector(s);
+let step=0, approved=false, sqlLog=[], timers=[];
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+function later(f,ms){timers.push(setTimeout(f,ms))}
+
+function renderRail(){
+  $("#rail").innerHTML=NODES.map((n,i)=>`<button type="button" class="node ${i<step-1?'done':''} ${i===step-1?'on':''}" data-i="${i+1}" aria-current="${i===step-1?'step':'false'}"><span class="n">${i+1}</span><span class="nm">${n.nm}</span><span class="tk">${n.tk}</span></button>`).join("");
+  $("#rail").querySelectorAll(".node").forEach(b=>b.onclick=()=>go(+b.dataset.i));
+  $("#status").textContent=step?`Passo ${step} de 7`:"Pronto para começar";
+  $("#next").textContent=step===0?"Começar ▸":step===7?"Fim ✓":"Próximo passo ▸";
+  $("#next").disabled=step===7;
+}
+function anon(t){
+  return t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,"\u0001E-MAIL\u0002").replace(/\d{3}\.\d{3}\.\d{3}-\d{2}/g,"\u0001CPF\u0002")
+   .replace(/\(?\d{2}\)?\s?9?\d{4}-?\d{4}/g,"\u0001TELEFONE\u0002")
+   .replace(/(aqui é (?:a|o)|sou (?:a|o))\s+([A-ZÁÉÍÓÚ][a-záéíóúãõç]+(?:\s[A-ZÁÉÍÓÚ][a-záéíóúãõç]+)?)/g,"$1 \u0001NOME\u0002");
+}
+function maskHtml(t){return esc(t).replace(/\u0001(.*?)\u0002/g,'<span class="mask">[$1]</span>')}
+function piiHtml(t){
+  let h=esc(t);
+  [/[\w.+-]+@[\w-]+\.[\w.]+/g,/\d{3}\.\d{3}\.\d{3}-\d{2}/g,/\(\d{2}\) \d{5}-\d{4}/g,/Júlia Souza/g,/(?<=sou o )Pedro/g].forEach(r=>h=h.replace(r,m=>`<span class="pii">${m}</span>`));
+  return h;
+}
+const tagFor=m=>m[4]?'<span class="tag real">● real (resumo)</span>':'<span class="tag ex">◌ exemplo</span>';
+
+const VIEWS={
+0:()=>`<div class="panel"><div class="stage-head"><div><h3>Como ler este protótipo</h3><p>São 15 dúvidas de creators: 10 reclamações reais do Reclame Aqui (resumidas, sem nomes) e 5 mensagens de exemplo de WhatsApp e e-mail. Cada passo acende uma caixa da arquitetura.</p></div></div>
+<ul class="bullets"><li><b>Resultado esperado:</b> a IA encontra 7 temas repetidos, vê que 3 já têm tutorial, 1 precisa de tutorial novo e 3 dependem de uma decisão da YouShop.</li><li><b>Regra de ouro:</b> a IA só escreve com regra oficial e fonte. Sem regra, ela marca "precisa confirmar" e manda para a área dona.</li><li><b>Pessoa no comando:</b> nada é publicado sem aprovação humana.</li></ul></div>`,
+1:()=>{const by=c=>MSG.filter(m=>m[0]===c);return `<div class="panel"><div class="stage-head"><div><h3>1 · As dúvidas chegam</h3><p>O agente lê os três canais onde o creator pede ajuda. No Reclame Aqui, 7 de 8 creators recentes disseram que já tinham tentado outro canal sem resposta.</p></div><span class="tag tech">15 mensagens</span></div>
+<div class="cols">${["WhatsApp","E-mail","Reclame Aqui"].map(c=>`<div class="col"><h4>${c}</h4>${by(c).map(m=>`<div class="msg"><div class="meta">${tagFor(m)}<span>${m[1]}</span></div>${esc(m[2])}</div>`).join("")}</div>`).join("")}</div></div>`},
+2:()=>`<div class="panel"><div class="stage-head"><div><h3>2 · Dados pessoais saem antes da IA</h3><p>Um código Python troca nome, telefone, e-mail e CPF por marcadores. Só o texto limpo segue para os próximos passos.</p></div><span class="tag tech">2 de 15 tinham dado pessoal</span></div>
+${MSG.filter(m=>anon(m[2])!==m[2]).map(m=>`<div class="pair"><div class="msg"><div class="meta">${tagFor(m)}<span>${m[0]} · original</span></div>${piiHtml(m[2])}</div><span class="arrow" aria-hidden="true">→</span><div class="msg"><div class="meta"><span>vai para a IA</span></div>${maskHtml(anon(m[2]))}</div></div>`).join("")}
+<p class="note">As 10 reclamações do Reclame Aqui já estão sem nomes neste protótipo.</p></div>`,
+3:()=>`<div class="panel"><div class="stage-head"><div><h3>3 · Dúvidas parecidas viram um tema</h3><p>Cada mensagem vira um vetor de números (embedding). Mensagens com vetores próximos falam da mesma coisa, mesmo com palavras diferentes. No banco, o pgvector encontra as vizinhas mais próximas.</p></div><span class="tag tech">15 vetores → 7 temas</span></div>
+<div class="cluster-wrap"><div><div class="plot" id="plot" role="img" aria-label="Mapa de dúvidas agrupadas em 7 temas"></div><p class="note">Mapa ilustrativo: as posições mostram a ideia, não os números reais do vetor. Borda tracejada = mensagem de exemplo.</p></div>
+<div class="tbl"><table><thead><tr><th>Tema</th><th>Dúvidas</th><th>Canais</th></tr></thead><tbody>${ORDEM.map(k=>{const ms=MSG.filter(m=>m[3]===k);return `<tr><td><span class="chip" style="background:${TEMAS[k].cor};color:var(--ink);border:1px solid var(--ink)">${TEMAS[k].nome}</span></td><td class="num">${ms.length}</td><td>${[...new Set(ms.map(m=>m[0]))].join(", ")}</td></tr>`}).join("")}</tbody></table></div></div></div>`,
+4:()=>`<div class="panel"><div class="stage-head"><div><h3>4 · O tema já tem resposta na Central?</h3><p>O agente compara cada tema com os tutoriais da Central de Ajuda e com as regras oficiais. O resultado decide o caminho de cada tema.</p></div></div>
+<div class="tbl"><table><thead><tr><th>Tema</th><th>Tutorial mais parecido</th><th>Semelhança</th><th>Situação</th><th>Próximo passo</th></tr></thead><tbody>${ORDEM.map(k=>{const t=TEMAS[k];return `<tr><td><b>${t.nome}</b></td><td>${t.tut}</td><td class="num"><span class="bar" style="width:${Math.max(2,t.nota*60)}px"></span>${t.nota.toFixed(2)}</td><td><span class="chip ${SIT[t.sit][1]}">${SIT[t.sit][0]}</span></td><td>${t.acao}</td></tr>`}).join("")}</tbody></table></div>
+<p class="note">Semelhança calculada pelo código do modo demonstração (0 = nada a ver, 1 = igual). "Falta decidir" quer dizer que a Central não define a regra, por exemplo o prazo para a marca aprovar uma afiliação. Esses temas vão para a área dona, e a IA não inventa resposta.</p></div>`,
+5:()=>`<div class="panel"><div class="stage-head"><div><h3>5 · O Claude rascunha o tutorial que falta</h3><p>Tema escolhido: <b>Saque não libera</b>, o mais repetido sem tutorial próprio (4 dúvidas). O Claude recebe as dúvidas limpas e as regras oficiais, e devolve um JSON com cada passo ligado à sua fonte.</p></div><span class="tag tech">claude-opus-5-5 · json_schema</span></div>
+<div class="draft-wrap"><div class="card"><span class="tag ex">◌ texto de exemplo, montado das regras oficiais</span><h3 style="margin-top:10px">Por que não consigo sacar meu saldo?</h3><ol class="steps" id="draftSteps"></ol><div class="confirm" id="confirm" hidden><b>Precisa confirmar → Financeiro</b><br>Por quanto tempo a reserva de garantia fica bloqueada nas primeiras vendas? O guia não informa o prazo, então a IA não escreve um.</div></div>
+<div class="card white"><h3>O que o Claude recebe</h3><pre class="mono" style="white-space:pre-wrap">Use SOMENTE as regras oficiais.
+Cada passo cita o id da regra.
+Sem regra? Não invente:
+coloque em precisa_confirmar.
+
+Regras: R1 a R5 (saque)
+Dúvidas: 4, anonimizadas</pre></div></div></div>`,
+6:()=>`<div class="panel"><div class="stage-head"><div><h3>6 · Uma pessoa aprova antes de publicar</h3><p>A tela de aprovação mostra o rascunho e as fontes. Marque as conferências e aprove. Cada clique grava o status no banco.</p></div><span class="tag ex">◌ tela de exemplo</span></div>
+<div class="draft-wrap"><div class="card white approve"><h3>Rascunho #1 · Saque não libera</h3><span class="row-status">status: <b id="st">aguardando_aprovacao</b></span>
+${PASSOS.map((p,i)=>`<label><input type="checkbox" id="ck${i}" class="ck"> <span>${esc(p.t)}<br><span class="src">${p.r}</span></span></label>`).join("")}
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px"><button class="btn" id="ap" type="button" disabled>Aprovar e publicar</button><button class="btn sec" id="adj" type="button">Pedir ajuste</button></div>
+<p class="note" id="aphint">Confira as 4 fontes para liberar a aprovação.</p></div>
+<div><div class="sqllog"><pre id="sql"></pre></div><p class="note">Banco: PostgreSQL. Tabelas mensagem, tema e rascunho (a coluna do vetor usa pgvector).</p></div></div></div>`,
+7:()=>`<div class="panel"><div class="stage-head"><div><h3>7 · O tutorial aparece onde a dúvida nasce</h3><p>Na Carteira, o botão Sacar fica desativado sem explicar o motivo (teste do Nathan no app, 29/11/2026). Com a Central Viva, a explicação aparece ali mesmo.</p></div><span class="tag ex">◌ tela ilustrativa, não é o app real</span></div>
+<div class="app-wrap"><div><div class="toggle" role="group" aria-label="Comparar"><button type="button" id="b-antes" aria-pressed="false">Antes</button><button type="button" id="b-depois" aria-pressed="true">Depois</button></div>
+<div class="phone"><div class="screen"><div class="sbar"><span>9:41</span><span>●●● 5G</span></div><div class="apphead">Carteira</div>
+<div class="bal"><div class="l">Saldo disponível</div><div class="v">R$ 15,00</div><div class="l">A liberar: R$ 0,00</div><button class="sacar" type="button" disabled>Sacar</button></div>
+<div class="hint" id="hint"><span><b>Faltam R$ 5,00 para sacar.</b> O saque mínimo é de R$ 20,00, com taxa de R$ 3,67.</span><button type="button" id="openSheet">Entender meu saque</button></div>
+<div class="list"><div><span>Comissão · venda Pix</span><b>+ R$ 15,00</b></div><div><span>Reserva de garantia (1%)</span><span>retida</span></div></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Tutorial"><button class="x" id="closeSheet" type="button" aria-label="Fechar">✕</button><h5>Por que não consigo sacar meu saldo?</h5><ul>${PASSOS.map(p=>`<li>${esc(p.t)}</li>`).join("")}</ul><span class="src">Revisado pelo suporte · fonte: Central de Ajuda</span></div>
+</div></div></div>
+<ul class="bullets"><li><b>Também na Central de Ajuda:</b> o mesmo texto vira o tutorial "Por que não consigo sacar meu saldo?", na categoria Afiliados/Creators.</li><li><b>Os outros temas:</b> link, cupom e amostra ganham o atalho para o tutorial que já existe. Afiliação, marca e dados bancários seguem para Comercial e Produto.</li><li><b>Volta ao início:</b> se a dúvida continuar chegando depois da publicação, o tema reaparece no passo 3 e o tutorial é revisto.</li></ul></div></div>`
+};
+
+function plotDots(){
+  const p=$("#plot"); if(!p) return;
+  const rnd=i=>[(i*37+13)%86+7,(i*53+29)%80+10];
+  let html="";
+  ORDEM.forEach(k=>{const t=TEMAS[k];const n=MSG.filter(m=>m[3]===k).length;const r=n>1?5+n*2:0;
+    if(r) html+=`<div class="ring" style="left:${t.x}%;top:${t.y}%;width:${r*2}%;height:${r*2*4/3}%"></div>`;
+    html+=`<div class="clabel" style="left:${t.x}%;top:${t.y-(n>1?r*1.33+3:4)}%">${t.nome} · ${n}</div>`});
+  MSG.forEach((m,i)=>{const [x,y]=rnd(i);html+=`<div class="dot ${m[4]?'':'ex'}" data-i="${i}" title="${esc(m[2])}" style="left:${x}%;top:${y}%;background:#fff"></div>`});
+  p.innerHTML=html;
+  const cnt={};
+  later(()=>{p.querySelectorAll(".dot").forEach(d=>{const m=MSG[+d.dataset.i],t=TEMAS[m[3]];const j=cnt[m[3]]=(cnt[m[3]]||0)+1;const a=j*2.1,rr=j>1?5:0;
+    d.style.left=(t.x+Math.cos(a)*rr)+"%";d.style.top=(t.y+Math.sin(a)*rr*1.3)+"%";d.style.background=t.cor});p.classList.add("grouped")},350);
+}
+function typeDraft(){
+  const ol=$("#draftSteps"); if(!ol) return;
+  let i=0;
+  const add=()=>{ if(i>=PASSOS.length){$("#confirm").hidden=false;return}
+    const li=document.createElement("li");const p=PASSOS[i];li.innerHTML=`<div><span class="tx caret"></span><br><span class="src" hidden>${p.r}</span></div>`;ol.appendChild(li);
+    const tx=li.querySelector(".tx");let c=0;
+    const tick=()=>{c+=3;tx.textContent=p.t.slice(0,c);if(c<p.t.length)later(tick,16);else{tx.classList.remove("caret");li.querySelector(".src").hidden=false;i++;later(add,180)}};tick()};
+  add();
+}
+function logSql(s){sqlLog.push(s);const el=$("#sql");if(el){el.textContent=sqlLog.join("\n");el.parentElement.scrollTop=1e6}}
+function wireApprove(){
+  if(!$("#sql")) return;
+  if(!sqlLog.length){logSql("INSERT INTO rascunho (tema_id, json, status)\n  VALUES (1, '{...}', 'aguardando_aprovacao');")}
+  else $("#sql").textContent=sqlLog.join("\n");
+  const cks=[...document.querySelectorAll(".ck")];
+  if(approved){cks.forEach(c=>c.checked=true);$("#st").textContent="publicado";$("#ap").disabled=true;$("#aphint").textContent="Aprovado. Siga para o passo 7."}
+  const upd=()=>{if(!approved)$("#ap").disabled=!cks.every(c=>c.checked)};
+  cks.forEach(c=>c.onchange=upd);
+  $("#ap").onclick=()=>approve();
+  $("#adj").onclick=()=>{if(approved)return;logSql("UPDATE rascunho SET status = 'ajuste_pedido' WHERE id = 1;");$("#st").textContent="ajuste_pedido";$("#aphint").textContent="Pedido de ajuste salvo. Num caso real, o rascunho volta para o Claude com o comentário."}
+}
+function approve(){
+  if(approved) return; approved=true;
+  document.querySelectorAll(".ck").forEach(c=>c.checked=true);
+  logSql("UPDATE rascunho SET status = 'aprovado',\n  aprovado_por = 'suporte' WHERE id = 1;");
+  $("#st").textContent="aprovado";
+  later(()=>{logSql("UPDATE rascunho SET status = 'publicado' WHERE id = 1;");$("#st").textContent="publicado";$("#ap").disabled=true;$("#aphint").textContent="Aprovado. Siga para o passo 7."},600);
+}
+function wireApp(){
+  if(!$("#sheet")) return;
+  const set=d=>{$("#hint").hidden=!d;$("#b-depois").setAttribute("aria-pressed",d);$("#b-antes").setAttribute("aria-pressed",!d);if(!d)$("#sheet").classList.remove("open")};
+  $("#b-antes").onclick=()=>set(false);$("#b-depois").onclick=()=>set(true);
+  $("#openSheet").onclick=()=>$("#sheet").classList.add("open");$("#closeSheet").onclick=()=>$("#sheet").classList.remove("open");
+  later(()=>$("#sheet").classList.add("open"),1600);
+}
+function go(n){
+  clearTimers(); step=n; if(step===7&&!approved){approved=true;sqlLog.push("UPDATE rascunho SET status = 'aprovado' WHERE id = 1;","UPDATE rascunho SET status = 'publicado' WHERE id = 1;")}
+  renderRail(); $("#stage").innerHTML=VIEWS[step]();
+  if(step===3)plotDots(); if(step===5)typeDraft(); if(step===6)wireApprove(); if(step===7)wireApp();
+}
+$("#next").onclick=()=>{if(step===6&&!approved){approve();later(()=>go(7),1100);return}if(step<7)go(step+1)};
+$("#reset").onclick=()=>{approved=false;sqlLog=[];go(0)};
+$("#all").onclick=()=>{approved=false;sqlLog=[];let i=1;const run=()=>{go(i);const wait={3:2200,5:3600,6:1800}[i]||1700;if(i===6)later(approve,600);i++;if(i<=7)timers.push(setTimeout(run,wait))};run()};
+
+// código
+function hl(src){
+  return esc(src).replace(/(#[^\n]*)/g,'<span class="c">$1</span>')
+   .replace(/("""[\s\S]*?""")/g,'<span class="c">$1</span>')
+   .replace(/\b(def|import|from|return|if|else|for|in|not|and|or|while|with|as|raise|None|True|False)\b/g,'<span class="k">$1</span>');
+}
+const CODE=$("#py-code").textContent, OUT=$("#py-out").textContent;
+function showTab(t){document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));$("#codepre").innerHTML=t==="code"?hl(CODE):esc(OUT)}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+showTab("out"); go(0);
+</script>
