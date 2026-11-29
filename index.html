@@ -440,6 +440,41 @@ a{color:inherit}a:hover{color:#11584A}
 @media (max-width:1020px){.stage,.code-wrap{grid-template-columns:minmax(0,1fr)}.stage > div + div{border-left:0;border-top:1px solid rgba(255,255,255,.12)}.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:700px){.two,.pair{grid-template-columns:minmax(0,1fr)}.pair .arrow{transform:rotate(90deg)}.mrow{grid-template-columns:minmax(0,1fr)}.rules{grid-template-columns:minmax(0,1fr)}}
 </style>
+<style>
+/* ===== Cores da marca YouShop Creators (aproximadas dos prints do app, 29/11/2026) ===== */
+.cv{--brand-g:linear-gradient(90deg,#3FCB6E 0%,#45B5A5 55%,#5A8FD8 100%);--brand-lime:#9BE22D;--brand-navy:#1E2A3B}
+.cv::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--brand-g);z-index:40}
+.mark{background:conic-gradient(from 200deg,#3FCB6E,#45B5A5,#5A8FD8,#9BE22D,#3FCB6E)}
+.seal{background:conic-gradient(from 200deg,#3FCB6E,#45B5A5,#5A8FD8,#9BE22D,#3FCB6E);color:#fff}
+.hero h1 .hl{background:linear-gradient(90deg,#7BE39A,#5FD3C0 50%,#8FB6F0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow::before{background:#9BE22D}
+.tabs button[aria-selected="true"]{box-shadow:inset 0 3px 0 #9BE22D}
+.wordmark span{background:linear-gradient(90deg,#7BE39A,#5FD3C0 50%,#8FB6F0);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* tela real da Carteira */
+.screen.app{background:#fff;color:#1E2A3B;font-family:'Helvetica Neue',Arial,sans-serif;padding:8px 0 0;display:flex;flex-direction:column;gap:9px;min-height:470px}
+.app-top{display:flex;justify-content:space-between;align-items:center;padding:6px 12px 0;font-size:14px}
+.app-ic{width:26px;height:26px;border:1px solid #E6E9EE;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#1E2A3B}
+.app-alert{margin:0 10px;background:#FFF3E6;border-radius:7px;padding:8px 9px;display:flex;align-items:center;gap:7px;font-size:11px}
+.app-alert b{flex:1}
+.app-alert .bell{width:10px;height:10px;border-radius:50% 50% 2px 2px;background:#FF9F5A}
+.app-alert .chev{color:#FF9F5A}
+.app-viva{margin:-4px 10px 0;border:1.5px solid #45B5A5;background:#EFFAF6;border-radius:8px;padding:8px 9px;display:grid;gap:5px;font-size:11px;line-height:1.4;animation:rise .45s ease both}
+.app-viva .cvtag{font-weight:700;font-size:10.5px;background:linear-gradient(90deg,#3FCB6E,#45B5A5 55%,#5A8FD8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.app-viva .srcs{font-family:'JetBrains Mono',monospace;font-size:9px;color:#5B6878}
+.app-bal{margin:0 10px;border:1.5px solid #9BE22D;background:#F9FEF0;border-radius:8px;padding:10px;display:grid;gap:4px}
+.app-bal .l{font-size:11px}
+.app-bal .v{font-size:24px;font-weight:700}
+.app-bal .sacar{margin-top:4px;background:#E8ECEE;color:#A8B3BD;border-radius:6px;padding:8px;text-align:center;font-weight:700;font-size:12px}
+.app-two{margin:0 10px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.app-two div{border:1px solid #E6E9EE;border-radius:7px;padding:7px 8px;display:grid;gap:2px}
+.app-two .l{font-size:10px;color:#5B6878}
+.app-two b{font-size:13px}
+.app-tabs{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #E6E9EE;padding:8px 4px 10px;font-size:9.5px;color:#9AA4AE;text-align:center}
+.app-tabs .on{color:#1E2A3B;font-weight:700}
+.screen.realshot{background:#fff;padding:0;min-height:0;position:relative;animation:rise .4s ease both}
+.screen.realshot img{display:block;width:100%;height:auto}
+.realtag{position:absolute;left:8px;bottom:8px;font-size:9.5px;font-weight:700;background:rgba(30,42,59,.85);color:#fff;border-radius:999px;padding:2px 8px}
+</style>
 </head>
 <body>
 <div class="cv" style="width: 100%;">
@@ -649,7 +684,7 @@ a{color:inherit}a:hover{color:#11584A}
                 <div class="card">
                   <span class="chip ok">Publicado no app</span>
                   <h3>Carteira › botão Sacar desativado</h3>
-                  <p class="muted" style="font-size: 14px;">O aviso aparece na tela em que a dúvida nasce. Troque o modo ao lado para comparar.</p>
+                  <p class="muted" style="font-size: 14px;">O aviso aparece na tela em que a dúvida nasce, a Carteira real do app. Troque o modo ao lado para comparar.</p>
                 </div>
               </div>
               <div class="phone-col">
@@ -657,17 +692,24 @@ a{color:inherit}a:hover{color:#11584A}
                   <button type="button" id="tHoje" aria-pressed="false">Hoje</button>
                   <button type="button" id="tViva" aria-pressed="true">Com a Central Viva</button>
                 </div>
-                <div class="phone" role="img" aria-label="Tela da Carteira no app, exemplo">
-                  <div class="screen">
-                    <div class="apphead">Carteira</div>
-                    <div class="bal"><div class="l">Saldo disponível</div><div class="v">R$ 15,00</div><div class="sacar">Sacar</div></div>
-                    <div id="vivaHint">
-                      <div class="hint"><b>Faltam R$ 5,00 para o saque mínimo.</b><span>O saque mínimo é R$ 20,00. Vendas no cartão liberam em 30 dias.</span><u style="font-weight: 700;">Por que não consigo sacar?</u></div>
+                <div class="phone" role="img" aria-label="Tela da Carteira no app YouShop Creators, recriada a partir do app real">
+                  <div class="vivaOn">
+                  <div class="screen app">
+                    <div class="app-top"><span class="app-ic">‹</span><b>Carteira</b><span class="app-ic">◉</span></div>
+                    <div class="app-alert"><span class="bell"></span><b>Validação necessária para saque</b><span class="chev">⌄</span></div>
+                    <div class="vivaOn">
+                      <div class="app-viva"><span class="cvtag">Central Viva · por que não consigo sacar?</span><span>Seus <b>R$ 15,00</b> ainda estão em liberação: venda no cartão libera em D+30.</span><span>O saque mínimo é <b>R$ 20,00</b>, e é preciso concluir a validação e ter uma conta bancária cadastrada.</span><span class="srcs">R3 · R1 · R7, Guia do app YouShop Creators</span></div>
                     </div>
-                    <div class="list"><div><span>Venda · cartão</span><b>D+30</b></div><div><span>Venda · Pix</span><b>D+2</b></div><div><span>Reserva de garantia</span><b>1%</b></div></div>
+                    <div class="app-bal"><span class="l">Saldo liberado ⓘ</span><span class="v">R$ 0,00</span><span class="sacar">Sacar</span></div>
+                    <div class="app-two"><div><span class="l">✓ Saldo total</span><b>R$ 15,00</b></div><div><span class="l">Em liberação</span><b>R$ 15,00</b></div></div>
+                    <div class="app-tabs"><span>Início</span><span class="on">Carteira</span><span>Afiliações</span><span>Vitrine</span></div>
+                  </div>
+                  </div>
+                  <div class="hojeOn" hidden>
+                    <div class="screen realshot"><img src="docs/img/app-carteira-real.jpg" alt="Print real da Carteira no app YouShop Creators: saldo liberado R$ 0,00, botão Sacar cinza e o aviso Validação necessária para saque, sem explicar o motivo"><span class="realtag">Print real do app · 29/11/2026</span></div>
                   </div>
                 </div>
-                <p class="note">Tela de exemplo</p>
+                <p class="note">“Hoje” é o print real do app. “Com a Central Viva” usa valores de exemplo.</p>
               </div>
             </div>
           </div>
@@ -822,7 +864,7 @@ class Component extends DCLogic {
       apStatus: ap ? 'publicado' : 'aguardando_aprovacao', sqlLog: sqlLog,
       approve: function () { self.setState({ approved: true }); },
       unapprove: function () { self.setState({ approved: false }); },
-      viva: viva, vivaSel: viva ? 'true' : 'false', hojeSel: viva ? 'false' : 'true',
+      viva: viva, hoje: !viva, vivaSel: viva ? 'true' : 'false', hojeSel: viva ? 'false' : 'true',
       showViva: function () { self.setState({ viva: true }); },
       showHoje: function () { self.setState({ viva: false }); }
     };
@@ -839,7 +881,7 @@ function render(){var v=C.renderVals();
  document.querySelectorAll('.stepp').forEach(function(e){var on=v['s'+e.getAttribute('data-step')];e.hidden=!on;if(on&&+e.getAttribute('data-step')!==lastStep){restart(e)}});
  lastStep=C.state.step;
  if(C.state.code!==lastCode){restart(document.querySelector('.codebox pre'));lastCode=C.state.code}
- var h=document.getElementById('vivaHint');h.hidden=!v.viva;
+ document.querySelectorAll('.vivaOn').forEach(function(e){e.hidden=!v.viva});document.querySelectorAll('.hojeOn').forEach(function(e){e.hidden=v.viva});
  document.getElementById('tViva').setAttribute('aria-pressed',v.vivaSel);document.getElementById('tHoje').setAttribute('aria-pressed',v.hojeSel);
  document.querySelectorAll('.step-desc h3,.step-desc p').forEach(restart);
 }
