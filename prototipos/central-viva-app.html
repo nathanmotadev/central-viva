@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central Viva</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: two working surfaces side by side (team console | creator phone), a stepper above walks the path from dúvida to resposta na tela */
+:root{
+  --bg:#F3F5F7; --surface:#FBFCFD; --ink:#13161B; --soft:#4A5260; --line:#C9D1DA;
+  --trail:#0B7A63; --trail-soft:#D9EFE8; --warn:#A85407; --warn-soft:#F8E9D6; --err:#8E1C23; --err-soft:#F7DEDF;
+  --display:'Bricolage Grotesque', Georgia, sans-serif; --body:'Inter', Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13161B; --surface:#1E242C; --ink:#EEF1F4; --soft:#AEB8C3; --line:#3A4552;
+  --trail:#5FD4B3; --trail-soft:#173A33; --warn:#F0A44D; --warn-soft:#3A2A17; --err:#F2A1A6; --err-soft:#3B1D20; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13161B; --surface:#1E242C; --ink:#EEF1F4; --soft:#AEB8C3; --line:#3A4552;
+  --trail:#5FD4B3; --trail-soft:#173A33; --warn:#F0A44D; --warn-soft:#3A2A17; --err:#F2A1A6; --err-soft:#3B1D20; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); padding-block:24px 40px}
+.wrap{max-width:1180px; margin:0 auto; display:flex; flex-direction:column; gap:20px}
+h1,h2,h3{font-family:var(--display); margin:0; text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px); font-weight:800; letter-spacing:-.5px}
+h2{font-size:20px; font-weight:700}
+h3{font-size:16px; font-weight:700}
+p{margin:0}
+.eyebrow{font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--trail)}
+.note{font-size:13px; color:var(--soft)}
+header{display:flex; flex-direction:column; gap:8px}
+.steps{display:flex; gap:8px; flex-wrap:wrap}
+.steps button{font:inherit; font-size:14px; font-weight:600; border:2px solid var(--line); background:var(--surface); color:var(--soft);
+  border-radius:999px; padding:8px 14px; cursor:pointer}
+.steps button[aria-current="step"]{border-color:var(--trail); color:var(--ink); background:var(--trail-soft)}
+.steps button:focus-visible,.btn:focus-visible,.theme:focus-visible{outline:3px solid var(--trail); outline-offset:2px}
+.grid{display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr); gap:20px; align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface); border:2px solid var(--line); border-radius:18px; padding:20px; display:flex; flex-direction:column; gap:14px; min-width:0}
+.panel-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap}
+.msg{border-left:4px solid var(--line); padding:6px 12px; display:flex; flex-direction:column; gap:2px}
+.msg .src{font-size:12px; color:var(--soft)}
+.list{display:flex; flex-direction:column; gap:10px}
+.gap{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 12px; padding:12px 14px; border:2px solid var(--line); border-radius:12px; cursor:pointer; background:var(--surface); text-align:left; font:inherit; color:inherit}
+.gap.sel{border-color:var(--warn); background:var(--warn-soft)}
+.gap .count{font-family:var(--display); font-weight:800; font-size:20px; font-variant-numeric:tabular-nums}
+.pill{display:inline-block; font-size:12px; font-weight:700; border-radius:999px; padding:2px 10px}
+.pill.no{background:var(--err-soft); color:var(--err)}
+.pill.ok{background:var(--trail-soft); color:var(--trail)}
+.pill.part{background:var(--warn-soft); color:var(--warn)}
+.draft{background:var(--bg); border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:8px}
+.draft ol{margin:0; padding-left:20px; display:flex; flex-direction:column; gap:6px}
+.src-tag{font-size:12px; color:var(--trail); font-weight:600}
+.check{background:var(--warn-soft); color:var(--warn); border-radius:8px; padding:6px 10px; font-size:13px; font-weight:600}
+.actions{display:flex; gap:10px; flex-wrap:wrap}
+.btn{font:inherit; font-weight:700; border:0; border-radius:10px; padding:10px 16px; cursor:pointer; background:var(--trail); color:var(--surface)}
+.btn.ghost{background:transparent; color:var(--ink); border:2px solid var(--line)}
+.phone{background:var(--surface); border:8px solid var(--ink); border-radius:34px; padding:18px; display:flex; flex-direction:column; gap:12px; max-width:360px; width:100%; justify-self:center}
+.phone .label{font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--soft)}
+.balance{font-family:var(--display); font-size:40px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums}
+.tip{background:var(--trail-soft); border:2px solid var(--trail); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:6px}
+.err{background:var(--err-soft); color:var(--err); border-radius:12px; padding:12px}
+.fake-btn{background:var(--line); color:var(--soft); border-radius:10px; padding:10px; text-align:center; font-weight:700}
+.tabs{display:flex; gap:6px}
+.tabs span{font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; background:var(--bg); color:var(--soft)}
+.tabs span.on{background:var(--ink); color:var(--surface)}
+.toggle{display:flex; gap:8px; align-items:center; font-size:13px; color:var(--soft)}
+.theme{font:inherit; font-size:13px; border:2px solid var(--line); background:var(--surface); color:var(--ink); border-radius:8px; padding:4px 10px; cursor:pointer}
+footer{font-size:13px; color:var(--soft)}
+@media (prefers-reduced-motion:no-preference){.fade{animation:fade .35s ease-out}@keyframes fade{from{opacity:.4; transform:translateY(6px)}to{opacity:1; transform:none}}}
+</style>
+
+<div class="wrap">
+<header>
+  <p class="eyebrow">Protótipo · Desafio YouShop 2027</p>
+  <h1>Central Viva</h1>
+  <p class="note">Conceito, não é o app oficial. Mensagens, números e marcas (Lumi Skin, Raiz Natural) são exemplos. Siga os 4 passos ou clique direto em um deles.</p>
+  <nav class="steps" aria-label="Passos">
+    <button id="s1" data-step="1">1. Dúvidas chegando</button>
+    <button id="s2" data-step="2">2. Lacunas</button>
+    <button id="s3" data-step="3">3. Rascunho e aprovação</button>
+    <button id="s4" data-step="4">4. Resposta na tela</button>
+  </nav>
+</header>
+
+<div class="grid">
+  <section class="panel" aria-live="polite">
+    <div class="panel-head"><h2 id="team-title">Painel do time de atendimento ao creator</h2><span class="note" id="team-sub"></span></div>
+    <div id="team"></div>
+  </section>
+
+  <section class="phone" aria-label="App do creator">
+    <div class="tabs" id="ptabs"><span id="tab-c">Carteira</span><span id="tab-a">Afiliações</span></div>
+    <div id="app"></div>
+  </section>
+</div>
+
+<footer>Baseado em dados públicos da YouShop coletados em 28/11/2026: saque mínimo de R$ 20, taxa de R$ 3,67, cartão libera em D+30 e Pix ou boleto em D+2. Para amostras, a marca tem 7 dias para responder. Para afiliação, hoje não há prazo.</footer>
+</div>
+
+<script>
+let step=1, approved=false, appTab='c';
+const $=id=>document.getElementById(id);
+const gaps=[
+ {q:'Como cadastro minha conta bancária?', n:23, st:'no', label:'Sem tutorial'},
+ {q:'Quanto tempo a marca leva para aprovar minha afiliação?', n:17, st:'no', label:'Sem tutorial'},
+ {q:'Por que não consigo sacar? (saque mínimo)', n:14, st:'part', label:'Resposta parcial'},
+ {q:'O que acontece com a comissão se houver reembolso?', n:6, st:'no', label:'Sem tutorial'},
+ {q:'Como criar meu link 2YOU?', n:4, st:'ok', label:'Tutorial existe'}
+];
+function team(){
+  const t=$('team'), sub=$('team-sub');
+  if(step===1){ sub.textContent='Últimos 30 dias · dados pessoais já removidos';
+    t.innerHTML=`<div class="list fade">
+      <div class="msg"><span class="src">WhatsApp</span><p>"oi, onde coloco minha conta pra receber?"</p></div>
+      <div class="msg"><span class="src">E-mail</span><p>"Não consigo sacar R$ 15,00 que tenho disponível."</p></div>
+      <div class="msg"><span class="src">Reclame Aqui</span><p>"Me afiliei a uma marca no dia 30 e ainda não tive retorno."</p></div>
+      <div class="msg"><span class="src">Busca na Central sem resultado</span><p>"dados bancarios"</p></div>
+      <div class="msg"><span class="src">WhatsApp</span><p>"quanto tempo demora pra marca aceitar??"</p></div>
+      <p class="note">A IA lê o sentido de cada mensagem, mesmo quando a pessoa escreve de jeitos diferentes.</p>
+      <div class="actions"><button class="btn" id="go2">Ver lacunas</button></div></div>`;
+    $('go2').onclick=()=>go(2);
+  }
+  if(step===2){ sub.textContent='Agrupadas por sentido e comparadas com os 110 tutoriais';
+    t.innerHTML=`<div class="list fade">${gaps.map((g,i)=>`<button class="gap ${i===0?'sel':''}" id="gap${i}"><span><b>${g.q}</b><br><span class="pill ${g.st}">${g.label}</span></span><span class="count">${g.n}</span></button>`).join('')}
+      <p class="note">Ordem: mais perguntas primeiro. Números de exemplo.</p>
+      <div class="actions"><button class="btn" id="go3">Abrir rascunho da primeira lacuna</button></div></div>`;
+    $('go3').onclick=()=>go(3); gaps.forEach((g,i)=>{$('gap'+i).onclick=()=>go(3)});
+  }
+  if(step===3){ sub.textContent= approved?'Publicado na Central e no app':'Aguardando aprovação de uma pessoa';
+    t.innerHTML=`<div class="list fade">
+      <h3>Como cadastrar sua conta bancária para receber</h3>
+      <div class="draft">
+        <ol>
+          <li>Na tela inicial do app, toque em "Sacar comissões". <span class="src-tag">Fonte: Guia do app YouShop Creators</span></li>
+          <li>Se ainda não tiver conta cadastrada, cadastre uma para poder sacar. <span class="src-tag">Fonte: Guia do app YouShop Creators</span></li>
+          <li>O saque mínimo é R$ 20,00, com taxa de R$ 3,67 por saque. <span class="src-tag">Fonte: Primeiros passos para se afiliar</span></li>
+          <li>Vendas no cartão liberam em 30 dias; Pix e boleto, em 2 dias. <span class="src-tag">Fonte: Primeiros passos para se afiliar</span></li>
+        </ol>
+        <p class="check">Precisa confirmar: os nomes exatos dos campos da tela de conta bancária. Nenhum tutorial atual mostra essa tela.</p>
+      </div>
+      <p class="note">A IA só usa fontes da própria YouShop e marca o que não tem fonte. Ela não publica nada sozinha.</p>
+      <div class="actions">${approved?'<span class="pill ok">Publicado</span><button class="btn" id="go4">Ver no app do creator</button>':'<button class="btn" id="ok">Aprovar e publicar</button><button class="btn ghost" id="edit">Editar antes</button>'}</div></div>`;
+    if(approved){$('go4').onclick=()=>go(4)} else {$('ok').onclick=()=>{approved=true; render()}; $('edit').onclick=()=>{$('team-sub').textContent='Modo de edição (exemplo)'}}
+  }
+  if(step===4){ sub.textContent='O que mudou para o time';
+    t.innerHTML=`<div class="list fade">
+      <div class="msg"><span class="src">Tutorial publicado</span><p>"Como cadastrar sua conta bancária" agora aparece na Carteira, onde a dúvida nasce.</p></div>
+      <div class="msg"><span class="src">Afiliação</span><p>O creator vê o prazo típico da marca. Pedidos parados há mais de 7 dias geram um lembrete para a marca, igual ao das amostras.</p></div>
+      <div class="msg"><span class="src">Comercial</span><p>Aviso: a marca Raiz Natural tem 9 pedidos parados e um contato de WhatsApp que não responde.</p></div>
+      <p class="note">Número que mudaria: chamados repetidos sobre conta bancária e afiliação por mês.</p>
+      <div class="actions"><button class="btn ghost" id="restart">Recomeçar</button></div></div>`;
+    $('restart').onclick=()=>{approved=false; appTab='c'; go(1)};
+  }
+}
+function app(){
+  $('tab-c').className=appTab==='c'?'on':''; $('tab-a').className=appTab==='a'?'on':'';
+  const a=$('app');
+  if(appTab==='c'){
+    a.innerHTML=`<p class="label">Saldo disponível</p><p class="balance">R$ 15,00</p>`+
+     (approved&&step>=3?`<div class="tip fade"><p><b>Faltam R$ 5,00 para o saque mínimo de R$ 20,00.</b></p><p>Enquanto isso, cadastre sua conta bancária. Assim, o próximo saque sai na hora.</p><p class="src-tag">Ver tutorial: Como cadastrar sua conta bancária</p></div><div class="fake-btn">Sacar (mínimo R$ 20,00)</div>`
+      :`<div class="err">Não foi possível concluir o saque. Tente novamente.</div><div class="fake-btn">Sacar</div><p class="note">Hoje: a tela não explica o motivo.</p>`);
+  } else {
+    a.innerHTML=`<p class="label">Afiliações</p><h3>Lumi Skin</h3>`+
+     (step===4?`<div class="tip fade"><p><b>Pedido enviado há 3 dias.</b> A Lumi Skin costuma responder em até 5 dias.</p><p class="note">Se passar de 7 dias, a gente lembra a marca por você.</p></div>`
+      :`<div class="err">Pendente. O tempo pode variar.</div><p class="note">Hoje: sem prazo e sem próximo passo.</p>`);
+  }
+}
+function go(n){ step=n; if(n===4) appTab='a'; render(); }
+function render(){
+  document.querySelectorAll('.steps button').forEach(b=>{ b.toggleAttribute('aria-current', +b.dataset.step===step); if(+b.dataset.step===step) b.setAttribute('aria-current','step'); });
+  team(); app();
+}
+document.querySelectorAll('.steps button').forEach(b=>b.onclick=()=>{ const n=+b.dataset.step; if(n>=4) approved=true; go(n); });
+$('tab-c').onclick=()=>{appTab='c'; app()}; $('tab-a').onclick=()=>{appTab='a'; app()};
+$('tab-c').style.cursor=$('tab-a').style.cursor='pointer';
+render();
+</script>

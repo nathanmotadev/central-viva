@@ -1,0 +1,50 @@
+== 1-2. Entrada anonimizada ==
+  [whatsapp] Oi, aqui é a [NOME], meu número é [TELEFONE]. Tenho R$ 12 de saldo e o botão de sacar não funciona, não dá pra clicar.
+  [email] Olá, sou o [NOME] ([E-MAIL], CPF [CPF]). Por que não consigo sacar meu saldo? O botão de saque fica cinza.
+  15 mensagens, 2 tinham dado pessoal
+
+== 3-4. Embeddings e agrupamento ==
+  15 vetores -> 7 temas
+
+== 5. Comparação com a Central ==
+  tema 1: saque      4 msg  -> falta_escrever  mais perto: 'Guia do app YouShop Creators' (0.43)
+  tema 2: afiliacao  3 msg  -> falta_decidir   mais perto: 'Como se afiliar a uma marca da vitrine' (0.20)
+  tema 3: link       3 msg  -> ja_existe       mais perto: 'Como criar meu link 2YOU' (0.83)
+  tema 4: banco      2 msg  -> falta_decidir   mais perto: nenhum tutorial parecido
+  tema 5: marca      1 msg  -> falta_decidir   mais perto: 'Como se afiliar a uma marca da vitrine' (0.31)
+  tema 6: cupom      1 msg  -> ja_existe       mais perto: 'Como criar cupom de desconto' (0.55)
+  tema 7: amostra    1 msg  -> ja_existe       mais perto: 'Como solicitar e acompanhar uma amostra' (0.68)
+
+== 6. Rascunho do tema mais repetido sem tutorial (saque) ==
+{
+  "titulo": "Por que não consigo sacar meu saldo?",
+  "passos": [
+    {
+      "texto": "O saque mínimo é de R$ 20,00.",
+      "regra": "R1"
+    },
+    {
+      "texto": "Cada saque abaixo de R$ 10.000,00 tem taxa de R$ 3,67. Acima disso, é grátis.",
+      "regra": "R2"
+    },
+    {
+      "texto": "Venda no cartão de crédito fica disponível em D+30. Venda por Pix ou boleto, em D+2.",
+      "regra": "R3"
+    },
+    {
+      "texto": "Pedido de saque até 12h é pago em até 1 dia útil; depois das 12h, no próximo dia útil.",
+      "regra": "R4"
+    }
+  ],
+  "precisa_confirmar": [
+    "Prazo de liberação da reserva nas primeiras vendas -> Financeiro"
+  ],
+  "tela_do_app": "Carteira > botão Sacar (quando estiver desativado)"
+}
+
+== 7. Aprovação humana ==
+  rascunho (1, 'saque', 'publicado', 'suporte')
+
+== 8. Publicação ==
+  Central de Ajuda: 'Por que não consigo sacar meu saldo?'
+  App: Carteira > botão Sacar (quando estiver desativado)
