@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Central Viva · protótipo de IA</title>
+<meta name="description" content="Central Viva: protótipo de IA que transforma dúvidas repetidas de creators da YouShop em tutoriais com fonte, aprovados por uma pessoa do time.">
+<style>[hidden]{display:none!important}</style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<style>
+html{scroll-behavior:smooth}body{margin:0;background:#174D4C}
+a{color:inherit}a:hover{color:#11584A}
+.cv{
+  --paper:#F4F5F0; --card:#FFFFFF; --line:#E1E5DA; --line-strong:#CBD2C2;
+  --ink:#0E2A22; --ink-soft:#4A5E55; --ink-faint:#6E8077;
+  --lime:#B6DE45; --lime-text:#5E9A10; --lime-soft:#E3F3B0; --yellow:#F5F2B0;
+  --forest:#0A3A31; --forest-2:#11584A; --teal:#3E9F7E;
+  --warn:#8A4B00; --warn-bg:#FBEBD3; --dec:#4B3A8C; --dec-bg:#E7E3F7; --ok:#13795B; --ok-bg:#DDF5E8;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  font-family:'Lato','Helvetica Neue',Arial,sans-serif;font-size:16px;line-height:1.6;color:#0E2A22;background:#F4F5F0;overflow-x:hidden;position:relative}
+.cv *{box-sizing:border-box}
+.cv h1,.cv h2,.cv h3{margin:0;text-wrap:balance;color:inherit;font-weight:400}
+.cv h1{font-size:clamp(42px,7vw,84px);line-height:1.02;letter-spacing:-.025em}
+.cv h2{font-size:clamp(30px,4.2vw,50px);line-height:1.08;letter-spacing:-.018em}
+.cv h3{font-size:19px;font-weight:700;line-height:1.3}
+.cv p{margin:0}
+.cv a:focus-visible,.cv button:focus-visible,.cv summary:focus-visible{outline:2px solid var(--lime-text);outline-offset:3px}
+.hl{color:var(--lime-text)}
+.muted{color:var(--ink-soft)}
+.note{font-size:13px;color:var(--ink-faint)}
+.lead{font-size:clamp(17px,1.5vw,19px);color:var(--ink-soft);max-width:56ch}
+.palpite{font-family:var(--mono);font-size:11px;font-weight:600;background:var(--warn-bg);color:var(--warn);border-radius:4px;padding:1px 6px;white-space:nowrap;vertical-align:2px}
+.inner{max-width:1200px;margin:0 auto;padding-left:24px;padding-right:24px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime)}
+.btn{display:inline-flex;align-items:center;gap:12px;font:inherit;font-weight:700;font-size:15px;border:0;border-radius:999px;padding:12px 14px 12px 22px;text-decoration:none;cursor:pointer;background:var(--forest);color:#fff;white-space:nowrap}
+.btn::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgba(182,222,69,.18)}
+.btn:hover{background:var(--forest-2);color:#fff}
+.btn.light{background:var(--card);color:var(--ink);border:1px solid var(--line-strong)}
+.btn.light::after{background:var(--teal);box-shadow:none}
+.nav-wrap{position:sticky;top:0;z-index:20;padding-top:14px}
+.nav{display:flex;align-items:center;gap:18px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 18px;box-shadow:0 8px 30px -18px rgba(14,42,34,.35)}
+.brand{display:inline-flex;align-items:center;gap:9px;font-weight:900;font-size:16px;text-decoration:none;white-space:nowrap}
+.mark{width:22px;height:22px;border-radius:50%;background:conic-gradient(from 200deg,#3E9F7E,#B6DE45,#F5F2B0,#3E9F7E);position:relative;flex:none;display:inline-block}
+.mark::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#fff}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0 auto;padding:0}
+.nav ul a{display:block;font-size:14px;text-decoration:none;padding:6px 12px;border-radius:999px;color:var(--ink-soft)}
+.nav ul a:hover{background:var(--paper);color:var(--ink)}
+.nav .btn{padding:9px 12px 9px 18px;font-size:14px}
+.hero{position:relative;margin-top:-76px;padding-top:calc(76px + clamp(56px,9vw,110px));overflow:hidden;background:#fff}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto -10%;height:120%;pointer-events:none;
+  background:radial-gradient(50% 55% at 62% 18%,rgba(182,222,69,.85) 0%,rgba(182,222,69,0) 70%),radial-gradient(40% 45% at 22% 70%,rgba(245,242,176,.95) 0%,rgba(245,242,176,0) 70%),radial-gradient(35% 40% at 92% 60%,rgba(207,235,221,.9) 0%,rgba(207,235,221,0) 70%);filter:blur(10px)}
+.hero .inner{position:relative;z-index:1}
+.hero-top{display:grid;gap:22px;padding-bottom:clamp(48px,7vw,84px);max-width:980px}
+.ctas{display:flex;flex-wrap:wrap;gap:10px}
+.grid-band{position:relative;z-index:1;border-top:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(4,minmax(0,1fr))}
+.stats > div{padding:24px 20px 26px;border-right:1px solid var(--line);display:grid;gap:8px;align-content:start;min-width:0}
+.stats > div:first-child{padding-left:0}
+.stats > div:last-child{border-right:0}
+.stats .intro{font-size:16px;align-content:space-between;gap:20px}
+.stat b{font-size:clamp(40px,4.6vw,60px);font-weight:300;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat b small{font-size:.38em;font-weight:400;letter-spacing:0;color:var(--ink-soft)}
+.stat p{font-size:14px}
+.stat .src{font-size:11.5px;color:var(--ink-faint)}
+.sec{padding-block:clamp(64px,9vw,112px)}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:end;margin-bottom:clamp(32px,5vw,56px)}
+.sec-head > div{display:grid;gap:14px}
+.cells{display:grid;border-top:1px solid var(--line-strong);border-left:1px solid var(--line)}
+.cell{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:24px;display:grid;gap:10px;align-content:start;min-width:0;background:#fff}
+.path{grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:0}
+.path li{list-style:none}
+.path .k{font-family:var(--mono);font-size:12px;color:var(--ink-faint)}
+.path li:last-child{background:linear-gradient(160deg,#fff 30%,#FBEBD3)}
+.path b{font-size:17px}
+.case{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);margin-top:24px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+.case > div{padding:26px 28px;display:grid;gap:10px;align-content:start;min-width:0}
+.case > div + div{background:var(--paper);border-left:1px solid var(--line)}
+.quote{font-size:clamp(22px,2.4vw,30px);line-height:1.25;letter-spacing:-.01em}
+.chip{display:inline-flex;align-items:center;gap:6px;justify-self:start;font-size:12px;font-weight:700;border-radius:999px;padding:3px 11px;white-space:nowrap}
+.chip.real{background:#fff;border:1px solid var(--line-strong);color:var(--ink)}
+.chip.wr{background:var(--warn-bg);color:var(--warn)}
+.chip.dc{background:var(--dec-bg);color:var(--dec)}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}
+.gaps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.gap{border-radius:18px;padding:26px 28px;display:grid;gap:12px;align-content:start;min-width:0}
+.gap.w{background:linear-gradient(150deg,#E3F3B0,#F5F2B0)}
+.gap.d{background:linear-gradient(150deg,#E7E3F7,#F1EEFA)}
+.gap .big{font-size:48px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+.gap .big small{font-size:.38em;color:var(--ink-soft)}
+.gap ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14.5px}
+.gap .chip{background:#fff}
+.dark{background:#0A3A31;color:#E9F3EE;position:relative;overflow:hidden}
+.dark::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(45% 60% at 70% 45%,rgba(62,159,126,.75) 0%,rgba(62,159,126,0) 70%),radial-gradient(30% 40% at 85% 85%,rgba(182,222,69,.35) 0%,rgba(182,222,69,0) 70%)}
+.dark .inner{position:relative}
+.dark .muted,.dark .eyebrow{color:#B5CEC4}
+.agent{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);border-left:1px solid rgba(255,255,255,.1);border-right:1px solid rgba(255,255,255,.1)}
+.agent > div{padding:clamp(28px,5vw,64px) clamp(20px,3vw,40px);min-width:0}
+.agent > div + div{border-left:1px solid rgba(255,255,255,.1)}
+.agent-copy{display:grid;gap:18px;align-content:start}
+.agent-copy h2{color:#fff}
+.step-desc{display:grid;gap:8px;padding-top:18px;border-top:1px solid rgba(255,255,255,.14);margin-top:12px}
+.step-desc .k{font-family:var(--mono);font-size:12px;color:#B6DE45}
+.step-desc h3{color:#fff;font-size:22px;font-weight:400}
+.step-desc .tk{font-family:var(--mono);font-size:12px;color:#9FC2B5}
+.chat{display:grid;gap:12px;align-content:center;min-height:380px}
+.bubble{max-width:440px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:11px 14px;display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 10px;font-size:14.5px;line-height:1.45}
+.bubble.agentb{justify-self:end;background:rgba(182,222,69,.16);border-color:rgba(182,222,69,.35)}
+.bubble .av{grid-row:1 / span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:900;background:rgba(255,255,255,.18);color:#fff}
+.bubble.agentb .av{background:conic-gradient(from 200deg,#3E9F7E,#B6DE45,#F5F2B0,#3E9F7E);color:#0A3A31}
+.bubble .who{font-size:11.5px;color:#A9C6BB}
+.bubble .who em{font-style:normal;color:#B6DE45}
+.mask{font-family:var(--mono);font-size:12px;background:#0A3A31;color:#B6DE45;border-radius:4px;padding:0 5px}
+.strike{text-decoration:line-through;text-decoration-color:#F29A9A;color:#F6CACA}
+.tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid rgba(255,255,255,.1);border-bottom:0}
+.tabs button{font:inherit;font-size:13.5px;color:#C7DCD3;background:transparent;border:0;border-right:1px solid rgba(255,255,255,.1);padding:16px 10px;cursor:pointer;text-align:center;display:grid;gap:2px;justify-items:center;min-width:0}
+.tabs button:last-child{border-right:0}
+.tabs button span{font-family:var(--mono);font-size:10.5px;color:#89AEA1}
+.tabs button:hover{background:rgba(255,255,255,.05);color:#fff}
+.tabs button[aria-selected="true"]{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 2px 0 #B6DE45}
+.tabs button[aria-selected="true"] span{color:#B6DE45}
+.versus{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid rgba(255,255,255,.1)}
+.versus > div{padding:26px clamp(20px,3vw,40px);display:grid;gap:12px;align-content:start;min-width:0}
+.versus > div + div{border-left:1px solid rgba(255,255,255,.1);background:rgba(182,222,69,.08)}
+.versus .label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#9FC2B5}
+.versus ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.versus li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;font-size:15.5px}
+.versus li::before{content:"–";color:#89AEA1}
+.versus > div + div li::before{content:"●";color:#B6DE45;font-size:10px;padding-top:6px}
+.versus > div + div .label{color:#B6DE45}
+.screen-sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto;gap:20px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px 26px;min-width:0;display:grid;gap:10px;align-content:start}
+.msg{background:var(--paper);border-radius:12px;padding:10px 12px;font-size:14px}
+.msg .meta{font-size:11.5px;color:var(--ink-faint);margin-bottom:2px}
+.draft{background:linear-gradient(160deg,#fff 40%,#E3F3B0)}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:6px;font-size:14.5px}
+.steps .k{font-family:var(--mono);color:var(--ok);font-weight:600;font-size:12.5px;padding-top:2px}
+.src-tag{display:inline-block;font-family:var(--mono);font-size:10.5px;background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:0 6px;margin-top:3px;color:var(--ink-soft)}
+.confirm{background:var(--dec-bg);border-radius:12px;padding:10px 12px;font-size:13.5px}
+.phone-col{display:grid;gap:10px;justify-items:center}
+.toggle{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.toggle button{font:inherit;font-size:13px;font-weight:700;border:0;border-radius:999px;padding:6px 14px;cursor:pointer;background:transparent;color:var(--ink);min-height:32px}
+.toggle button[aria-pressed="true"]{background:#0A3A31;color:#fff}
+.phone{width:250px;max-width:100%;background:#0E2A22;border-radius:36px;padding:10px;box-shadow:0 30px 60px -30px rgba(14,42,34,.55)}
+.screen{background:#F6F8FB;border-radius:27px;min-height:430px;overflow:hidden;color:#1B2430;font-size:12.5px;padding:6px 0 12px}
+.apphead{padding:12px 16px 2px;font-weight:700;font-size:16px}
+.bal{margin:10px 12px;background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 3px rgba(15,23,32,.12)}
+.bal .v{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.bal .l{font-size:11.5px;color:#5B6878}
+.sacar{margin-top:10px;border-radius:11px;padding:10px;font-weight:700;background:#C9D0D8;color:#5E6873;text-align:center}
+.hint{margin:0 12px;background:#DDF5E8;border:1.5px solid #3E9F7E;border-radius:13px;padding:10px 12px;display:grid;gap:5px}
+.list{margin:10px 12px 0;background:#fff;border-radius:16px;padding:4px 12px}
+.list div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #EEF1F4}
+.list div:last-child{border:0}
+.collab{background:linear-gradient(180deg,#F4F5F0,#fff);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.collab-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:center}
+.orbit{display:grid;gap:22px;justify-items:center;padding:30px 0;background:radial-gradient(50% 60% at 50% 50%,#E3F3B0 0%,rgba(227,243,176,0) 70%)}
+.orbit-row{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 22px;align-items:center}
+.bub{display:grid;justify-items:center;gap:8px;font-size:13px;font-weight:700;text-align:center;width:96px}
+.bub i{width:64px;height:64px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;box-shadow:0 10px 24px -16px rgba(14,42,34,.45)}
+.bub i svg{width:26px;height:26px;fill:none;stroke:#11584A;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bub.center{width:auto}
+.bub.center i{width:96px;height:96px;background:#0A3A31;border:0}
+.bub.center i .mark{width:44px;height:44px}
+.bub.center i .mark::after{inset:12px;background:#0A3A31}
+.bub small{display:block;font-weight:400;color:var(--ink-faint);font-size:11.5px}
+.orbit-label{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);font-weight:700}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi .lbl{font-size:14.5px;font-weight:700;min-height:2.9em}
+.kpi .cap{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);font-weight:700}
+.kpi .nowv{font-size:28px;font-weight:300;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .goalv{font-size:28px;font-weight:700;line-height:1.1;color:var(--ok);font-variant-numeric:tabular-nums}
+.kpi .goal{padding-top:10px;border-top:1px dashed var(--line-strong);display:grid;gap:2px}
+.kpi .now{display:grid;gap:2px}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.bars{display:grid;gap:9px}
+.bar-row{display:grid;grid-template-columns:110px minmax(0,1fr) 24px;gap:10px;align-items:center;font-size:13.5px}
+.bar-track{height:14px;background:var(--paper);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#3E9F7E,#B6DE45)}
+.bar-fill.buyer{background:#CBD2C2}
+.bar-row b{font-variant-numeric:tabular-nums;text-align:right}
+.stack-bar{display:flex;height:40px;border-radius:999px;overflow:hidden;font-size:13px;font-weight:700}
+.stack-bar div{display:flex;align-items:center;justify-content:center;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.tbl{overflow-x:auto}
+.cv table{border-collapse:collapse;width:100%;font-size:14.5px}
+.cv th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);font-weight:700;padding:8px 12px 8px 0;border-bottom:1px solid var(--line-strong)}
+.cv td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.cv td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tech{font-family:var(--mono);font-size:12px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:2px 9px;white-space:nowrap}
+.test{margin-top:16px;border-radius:18px;padding:26px 28px;background:linear-gradient(140deg,#E3F3B0,#F5F2B0);display:grid;gap:8px}
+.money{grid-template-columns:repeat(3,minmax(0,1fr))}
+.money b{font-size:clamp(34px,3.8vw,48px);font-weight:300;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.money p{font-size:14.5px;color:var(--ink-soft)}
+.rule{margin-top:16px;background:#0A3A31;color:#E9F3EE;border-radius:18px;padding:20px 26px;font-size:17px}
+.rule b{color:#B6DE45}
+.faq-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:start}
+.faq-side{display:grid;gap:14px}
+.faq{border-top:1px solid var(--line-strong)}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:12px;align-items:center;padding:18px 0;font-size:17px;font-weight:700}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";width:28px;height:28px;border-radius:50%;border:1px solid var(--line-strong);display:grid;place-items:center;font-weight:400;font-size:18px;color:var(--ink-soft)}
+.faq details[open] summary::after{content:"×";background:#B6DE45;border-color:#B6DE45;color:#0A3A31}
+.faq details p{padding:0 40px 20px 0;color:var(--ink-soft);max-width:66ch}
+.foot{background:#fff;border-top:1px solid var(--line)}
+.foot-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:40px;padding-block:56px 40px}
+.author{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.seal{width:60px;height:60px;border-radius:50%;background:conic-gradient(from 200deg,#3E9F7E,#B6DE45,#F5F2B0,#3E9F7E);display:grid;place-items:center;font-weight:900;font-size:19px;color:#0A3A31}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding:0;border-top:1px solid var(--line)}
+.links li{list-style:none;border-bottom:1px solid var(--line)}
+.links a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 14px 14px 0;text-decoration:none}
+.links .t{font-weight:700}
+.links .d{font-size:13px;color:var(--ink-soft);grid-column:1}
+.links .go{grid-row:1 / span 2;grid-column:2;align-self:center;color:#3E9F7E}
+.foot-bottom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding-block:24px 36px;border-top:1px solid var(--line)}
+.foot-bottom p{font-size:12.5px;color:var(--ink-faint);max-width:72ch}
+.hexes{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.hex{width:78px;height:88px;display:grid;place-items:center;text-align:center;font-size:10.5px;line-height:1.25;font-weight:700;color:var(--ink-soft);position:relative;padding:0 10px}
+.hex svg{position:absolute;inset:0;width:100%;height:100%}
+.hex svg polygon{fill:#fff;stroke:#CBD2C2;stroke-width:1.2}
+.hex span{position:relative}
+.hex span i{display:block;width:8px;height:8px;border-radius:50%;background:#B6DE45;margin:0 auto 4px}
+/* ===== Tema escuro: azul-petróleo a preto, brilho verde-menta nos cantos ===== */
+.cv{--paper:#174D4C;--card:rgba(255,255,255,.04);--line:rgba(255,255,255,.10);--line-strong:rgba(255,255,255,.18);--ink:#F2FBF7;--ink-soft:#A9C4BC;--ink-faint:#86A39A;--lime:#4FF0A0;--lime-text:#4FF0A0;--mint:#4FF0A0;--warn:#FFD08A;--warn-bg:rgba(255,190,90,.16);--dec:#C9BCFF;--dec-bg:rgba(170,150,255,.18);--ok:#4FF0A0;--ok-bg:rgba(79,240,160,.16);
+  font-family:'Poppins','Helvetica Neue',Arial,sans-serif;color:#F2FBF7;
+  background:radial-gradient(60% 40% at 100% 0%,rgba(79,240,160,.28) 0%,rgba(79,240,160,0) 70%),radial-gradient(50% 30% at 0% 55%,rgba(30,140,110,.25) 0%,rgba(30,140,110,0) 70%),radial-gradient(60% 30% at 100% 100%,rgba(79,240,160,.22) 0%,rgba(79,240,160,0) 70%),linear-gradient(180deg,#1E5B5A 0%,#174D4C 40%,#13423F 100%)}
+.cv h1,.cv h2{font-weight:500;letter-spacing:-.02em;color:#F2FBF7}
+.cv h3{font-weight:600}
+.hl{color:#4FF0A0}
+.eyebrow{text-transform:none;letter-spacing:.01em;font-size:13px;font-weight:600;color:#4FF0A0}
+.eyebrow::before{background:#4FF0A0;box-shadow:0 0 10px #4FF0A0}
+.lead{color:#B9D3CB}
+.palpite{background:rgba(255,190,90,.16);color:#FFD08A}
+.btn{background:#4FF0A0;color:#04201A}
+.btn:hover{background:#7CF5BA;color:#04201A}
+.btn::after{background:#04201A;box-shadow:none}
+.btn.light{background:transparent;color:#F2FBF7;border:1px solid rgba(255,255,255,.3)}
+.btn.light::after{background:#4FF0A0}
+.nav{background:rgba(23,77,76,.82);border-color:rgba(255,255,255,.12);box-shadow:0 10px 40px -20px rgba(0,0,0,.8)}
+.nav ul a{color:#A9C4BC}
+.nav ul a:hover{background:rgba(255,255,255,.06);color:#fff}
+.mark::after{background:#174D4C}
+.hero{background:transparent}
+.hero::before{background:radial-gradient(55% 70% at 85% 10%,rgba(79,240,160,.55) 0%,rgba(79,240,160,0) 70%),radial-gradient(40% 50% at 65% 80%,rgba(40,170,130,.35) 0%,rgba(40,170,130,0) 70%);filter:blur(30px)}
+.hero h1{font-size:clamp(44px,7.2vw,92px)}
+.stat b{color:#4FF0A0;font-weight:500}
+.stat b small{color:#A9C4BC}
+.cells{border-color:rgba(255,255,255,.10)}
+.cell{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.08)}
+.path li:last-child{background:linear-gradient(180deg,rgba(79,240,160,.45),rgba(79,240,160,.10))}
+.path .k{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#F2FBF7;color:#04201A;font-weight:600;font-size:11px}
+.case{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.10)}
+.case > div + div{background:linear-gradient(135deg,rgba(79,240,160,.75),rgba(140,230,220,.55));color:#04201A;border-color:transparent}
+.case > div + div .muted{color:#0B3A30}
+.quote{font-weight:300}
+.chip.real{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2);color:#F2FBF7}
+.gap.w{background:linear-gradient(180deg,rgba(79,240,160,.40),rgba(79,240,160,.08));border:1px solid rgba(79,240,160,.35)}
+.gap.d{background:linear-gradient(180deg,rgba(170,150,255,.28),rgba(170,150,255,.06));border:1px solid rgba(170,150,255,.3)}
+.gap .big{color:#4FF0A0;font-weight:500}
+.gap.d .big{color:#C9BCFF}
+.gap .chip{background:rgba(19,66,63,.75)}
+.dark{background:rgba(12,52,50,.55)}
+.dark::before{background:radial-gradient(45% 60% at 75% 40%,rgba(79,240,160,.35) 0%,rgba(79,240,160,0) 70%)}
+.dark .eyebrow{color:#4FF0A0}
+.step-desc .k,.tabs button[aria-selected="true"] span,.versus > div + div .label{color:#4FF0A0}
+.tabs button[aria-selected="true"]{background:linear-gradient(180deg,rgba(79,240,160,.30),rgba(79,240,160,.08));box-shadow:inset 0 2px 0 #4FF0A0}
+.bubble.agentb{background:rgba(79,240,160,.14);border-color:rgba(79,240,160,.35)}
+.bubble .who em,.mask{color:#4FF0A0}
+.versus > div + div{background:rgba(79,240,160,.07)}
+.versus > div + div li::before{color:#4FF0A0}
+.card{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.10)}
+.msg{background:rgba(255,255,255,.05)}
+.draft{background:linear-gradient(180deg,rgba(79,240,160,.22),rgba(79,240,160,.04));border-color:rgba(79,240,160,.3)}
+.steps .k{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#4FF0A0;color:#04201A;font-size:10.5px;padding-top:0}
+.src-tag{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12);color:#B9D3CB}
+.toggle{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)}
+.toggle button{color:#F2FBF7}
+.toggle button[aria-pressed="true"]{background:#4FF0A0;color:#04201A}
+.phone{background:#0B2B29;box-shadow:0 30px 80px -30px rgba(79,240,160,.45)}
+.screen{font-family:'Poppins',sans-serif}
+.collab{background:transparent;border-color:rgba(255,255,255,.08)}
+.orbit{background:radial-gradient(50% 60% at 50% 50%,rgba(79,240,160,.18) 0%,rgba(79,240,160,0) 70%)}
+.bub i{background:rgba(255,255,255,.04);border-color:rgba(79,240,160,.35);box-shadow:none}
+.bub i svg{stroke:#4FF0A0}
+.bub.center i{background:#4FF0A0;box-shadow:0 0 40px rgba(79,240,160,.5)}
+.bub.center i .mark::after{background:#4FF0A0}
+.kpi .goalv{color:#4FF0A0;font-weight:600}
+.kpi .nowv{font-weight:300}
+.bar-track{background:rgba(255,255,255,.07)}
+.bar-fill{background:linear-gradient(90deg,#1FA77A,#4FF0A0)}
+.bar-fill.buyer{background:rgba(255,255,255,.28)}
+.tech{background:rgba(79,240,160,.10);border-color:rgba(79,240,160,.3);color:#4FF0A0}
+.test{background:linear-gradient(135deg,rgba(79,240,160,.75),rgba(140,230,220,.55));color:#04201A}
+.test h3{color:#04201A}
+.money b{color:#4FF0A0;font-weight:500}
+.rule{background:rgba(79,240,160,.10);border:1px solid rgba(79,240,160,.3)}
+.rule b{color:#4FF0A0}
+.faq summary::after{border-color:rgba(255,255,255,.25)}
+.faq details[open] summary::after{background:#4FF0A0;border-color:#4FF0A0;color:#04201A}
+.foot{background:rgba(10,45,43,.45);border-color:rgba(255,255,255,.08)}
+.links .go{color:#4FF0A0}
+.seal{color:#04201A}
+.hex svg polygon{fill:rgba(79,240,160,.06);stroke:rgba(79,240,160,.45)}
+.hex span i{background:#4FF0A0}
+@media (max-width:1020px){
+  .nav ul{display:none}
+  .nav .btn{margin-left:auto}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats > div{padding-left:20px}
+  .stats .intro{grid-column:1 / -1;padding-left:0;border-right:0;border-bottom:1px solid var(--line)}
+  .stats > div:nth-child(3){border-right:0}
+  .stats > div:nth-child(2),.stats > div:nth-child(3){border-bottom:1px solid var(--line)}
+  .stats > div:nth-child(2),.stats > div:nth-child(4){padding-left:0}
+  .agent{grid-template-columns:minmax(0,1fr)}
+  .agent > div + div{border-left:0;border-top:1px solid rgba(255,255,255,.1)}
+  .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tabs button{border-bottom:1px solid rgba(255,255,255,.1)}
+  .screen-sec{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .phone-col{grid-column:1 / -1}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .collab-grid,.faq-grid,.foot-top{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:700px){
+  .inner{padding-left:16px;padding-right:16px}
+  .sec-head{grid-template-columns:minmax(0,1fr)}
+  .path{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .case,.gaps,.versus,.screen-sec,.charts,.money,.links{grid-template-columns:minmax(0,1fr)}
+  .case > div + div{border-left:0;border-top:1px solid var(--line)}
+  .versus > div + div{border-left:0;border-top:1px solid rgba(255,255,255,.1)}
+  .tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tabs button:nth-child(2n){border-right:0}
+  .tabs button:last-child{grid-column:1 / -1}
+  .chat{min-height:0}
+  .foot-bottom{grid-template-columns:minmax(0,1fr)}
+  .hexes{justify-content:flex-start}
+  .bar-row{grid-template-columns:92px minmax(0,1fr) 22px}
+}
+@media (max-width:460px){
+  .stats{grid-template-columns:minmax(0,1fr)}
+  .stats > div{padding-left:0;border-right:0;border-bottom:1px solid var(--line)}
+  .kpis,.path{grid-template-columns:minmax(0,1fr)}
+  .kpi .lbl{min-height:0}
+  .cell{padding:20px}
+}
+</style>
+<style>
+/* ===== Demo do agente ===== */
+.demo-top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;margin-bottom:28px}
+.demo-top > div{display:grid;gap:12px;max-width:640px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctrl .status{font-size:13px;color:#B9D3CB;font-variant-numeric:tabular-nums}
+.stage{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.6fr);border:1px solid rgba(255,255,255,.12);border-top:0;background:rgba(255,255,255,.03)}
+.stage > div{padding:28px clamp(18px,3vw,36px);min-width:0}
+.stage > div + div{border-left:1px solid rgba(255,255,255,.12)}
+.panel{display:grid;gap:12px;align-content:start}
+.mlist{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;font-size:14px}
+.mrow .meta{font-size:11.5px;color:#9FC2B5;display:grid;gap:2px}
+.tagr{font-size:11px;font-weight:600;color:#4FF0A0}
+.tage{font-size:11px;font-weight:600;color:#FFD08A}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:10px;align-items:center}
+.pair .arrow{text-align:center;color:#4FF0A0;font-size:20px}
+.pair .box{background:rgba(255,255,255,.05);border-radius:12px;padding:10px 12px;font-size:14px}
+.pair .box.out{background:rgba(79,240,160,.12);border:1px solid rgba(79,240,160,.3)}
+.pair .lbl{display:block;font-size:11px;color:#9FC2B5;margin-bottom:3px}
+.json{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px;margin:0;overflow:auto;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.55;color:#DCEFE7;white-space:pre}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.checks{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:14px}
+.checks li::before{content:"✓";width:20px;height:20px;border-radius:50%;background:#4FF0A0;color:#04201A;display:grid;place-items:center;font-size:12px;font-weight:700}
+.statusline{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#B9D3CB}
+.statusline b{color:#4FF0A0}
+.code-wrap{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:32px;align-items:start}
+.codetabs{display:grid;gap:8px}
+.codetabs button{font:inherit;text-align:left;font-size:14.5px;color:#DCEFE7;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px;cursor:pointer;display:grid;gap:2px}
+.codetabs button span{font-size:12.5px;color:#9FC2B5}
+.codetabs button[aria-selected="true"]{background:linear-gradient(180deg,rgba(79,240,160,.30),rgba(79,240,160,.08));border-color:rgba(79,240,160,.45);color:#fff}
+.codebox{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:16px;overflow:hidden}
+.codebox .bar{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.1);font-family:'JetBrains Mono',monospace;font-size:12px;color:#9FC2B5}
+.codebox pre{margin:0;padding:16px;overflow:auto;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.6;color:#E6F4EE;white-space:pre;max-height:460px}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.rulec{border-radius:18px;padding:22px;display:grid;gap:10px;align-content:start;background:linear-gradient(180deg,rgba(79,240,160,.28),rgba(79,240,160,.05));border:1px solid rgba(79,240,160,.3)}
+.rulec .n{width:26px;height:26px;border-radius:50%;background:#F2FBF7;color:#04201A;display:grid;place-items:center;font-size:12px;font-weight:600}
+.rulec p{font-size:14px;color:#CFE5DD}
+/* ===== Abertura centralizada e emoldurada ===== */
+.hero{margin:16px auto 0;width:calc(100% - 32px);max-width:1240px;padding-top:clamp(64px,9vw,120px);border-radius:28px;border:1px solid rgba(79,240,160,.35);background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));box-shadow:0 0 0 8px rgba(255,255,255,.03),0 40px 120px -40px rgba(79,240,160,.4)}
+.hero-top{margin:0 auto;text-align:center;justify-items:center;max-width:920px}
+.hero-top .lead{margin-inline:auto}
+.hero .ctas{justify-content:center}
+.hero .stats .intro{text-align:left}
+@media (max-width:700px){.hero{width:calc(100% - 20px);border-radius:20px;box-shadow:0 0 0 5px rgba(255,255,255,.03),0 30px 80px -40px rgba(79,240,160,.4)}}
+/* ===== Animações do protótipo ===== */
+@keyframes rise{from{transform:translateY(10px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+@keyframes blink{50%{opacity:0}}
+@keyframes gather{from{left:var(--x0);top:var(--y0)}to{left:var(--x1);top:var(--y1)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(79,240,160,.0)}50%{box-shadow:0 0 0 6px rgba(79,240,160,.18)}}
+.panel{animation:rise .4s ease both}
+.step-desc h3,.step-desc p{animation:rise .4s ease both}
+.mrow,.pair,.cv tbody tr,.checks li,.rulec{animation:pop .45s ease both}
+.mrow:nth-child(2),.pair:nth-child(2),.cv tbody tr:nth-child(2),.checks li:nth-child(2){animation-delay:.08s}
+.mrow:nth-child(3),.cv tbody tr:nth-child(3),.checks li:nth-child(3){animation-delay:.16s}
+.mrow:nth-child(4),.cv tbody tr:nth-child(4),.checks li:nth-child(4){animation-delay:.24s}
+.mrow:nth-child(5),.cv tbody tr:nth-child(5){animation-delay:.32s}
+.mrow:nth-child(6),.cv tbody tr:nth-child(6){animation-delay:.40s}
+.cv tbody tr:nth-child(7){animation-delay:.48s}
+.mask{animation:fadein .6s .35s ease both}
+.caret::after{content:"▍";color:#4FF0A0;animation:blink 1s steps(1) infinite}
+.tabs button,.codetabs button,.toggle button,.btn{transition:background .25s,color .25s,box-shadow .25s,transform .15s}
+.btn:active{transform:scale(.97)}
+.tabs button[aria-selected="true"] span{animation:glow 1.6s ease 1}
+.hint{animation:rise .45s ease both}
+.codebox pre{animation:fadein .35s ease both}
+.plot{position:relative;aspect-ratio:16/7;max-width:100%;border-radius:14px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.1);overflow:hidden}
+.dot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#4FF0A0;box-shadow:0 0 12px rgba(79,240,160,.6);animation:gather 1.1s cubic-bezier(.5,0,.2,1) .15s both}
+.dot.ex{background:transparent;border:2px dashed #FFD08A;box-shadow:none}
+.clabel{position:absolute;transform:translate(-50%,-160%);font-size:11.5px;font-weight:600;background:rgba(7,40,38,.85);color:#F2FBF7;border:1px solid rgba(79,240,160,.35);border-radius:999px;padding:2px 9px;white-space:nowrap;animation:fadein .4s 1.2s ease both}
+@media (prefers-reduced-motion:reduce){.cv *{animation:none!important;transition:none!important}.dot{left:var(--x1);top:var(--y1)}}
+@media (max-width:1020px){.stage,.code-wrap{grid-template-columns:minmax(0,1fr)}.stage > div + div{border-left:0;border-top:1px solid rgba(255,255,255,.12)}.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:700px){.two,.pair{grid-template-columns:minmax(0,1fr)}.pair .arrow{transform:rotate(90deg)}.mrow{grid-template-columns:minmax(0,1fr)}.rules{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="cv" style="width: 100%;">
+
+  <div class="nav-wrap">
+    <div class="inner">
+      <nav class="nav" aria-label="Principal">
+        <a class="brand" href="#topo"><span class="mark" aria-hidden="true"></span>Central Viva</a>
+        <ul>
+          <li><a href="#demo">Demo</a></li>
+          <li><a href="#codigo">Código</a></li>
+          <li><a href="#arquitetura">Arquitetura</a></li>
+          <li><a href="#regras">Regras da IA</a></li>
+        </ul>
+        <a class="btn" href="https://github.com/nathanmotadev/central-viva" target="_blank" rel="noopener">Repositório</a>
+      </nav>
+    </div>
+  </div>
+
+  <header class="hero" id="topo">
+    <div class="inner">
+      <div class="hero-top">
+        <span class="eyebrow">Protótipo de IA · Central Viva</span>
+        <h1>Uma dúvida entra. A <span class="hl">IA</span> devolve um tutorial com fonte.</h1>
+        <p class="lead" style="color: #DCEFE7;">O agente lê as dúvidas dos creators, tira os dados pessoais, agrupa as repetidas, confere a Central de Ajuda e rascunha só com regras oficiais. Uma pessoa aprova, e a resposta vai para a tela do app. Abaixo ele roda com 10 reclamações reais do Reclame Aqui e 5 mensagens de exemplo.</p>
+        <div class="ctas">
+          <a class="btn" href="#demo">Rodar a demo</a>
+          <a class="btn light" href="#codigo">Ver o código</a>
+        </div>
+      </div>
+    </div>
+    <div class="grid-band">
+      <div class="inner">
+        <div class="stats">
+          <div class="intro"><p>Saída real do agente no modo demonstração</p><span class="note">Python, executado em 29/11/2026</span></div>
+          <div class="stat"><b>15<small> → 7</small></b><p>dúvidas viraram 7 temas.</p><span class="src">etapas 3 e 4</span></div>
+          <div class="stat"><b>2<small> de 15</small></b><p>mensagens tinham dado pessoal, removido antes da IA.</p><span class="src">etapa 2</span></div>
+          <div class="stat"><b>4<small> passos</small></b><p>no rascunho do saque, cada um citando a regra oficial.</p><span class="src">etapa 6</span></div>
+          <div class="stat"><b>0<small> frases</small></b><p>sem fonte. O que falta vira pergunta para a área dona.</p><span class="src">regra do agente</span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="dark sec" id="demo">
+    <div class="inner">
+      <div class="demo-top">
+        <div>
+          <span class="eyebrow">Demo interativa</span>
+          <h2>O agente, passo a passo</h2>
+          <p class="muted">Clique em um passo ou avance com o botão. Os dados são os mesmos que o programa Python usa.</p>
+        </div>
+        <div class="ctrl">
+          <span class="status">Passo <span data-b="cur.num"></span> de 07</span>
+          <button class="btn light" type="button" id="bPrev">Voltar</button>
+          <button class="btn" type="button" id="bNext">Próximo passo</button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Passos do agente" id="tabs">
+        
+      </div>
+      <div class="stage">
+        <div class="step-desc" style="border-top: 0; margin-top: 0;">
+          <span class="k">Passo <span data-b="cur.num"></span> · <span data-b="cur.n"></span></span>
+          <h3><span data-b="cur.t"></span></h3>
+          <p class="muted"><span data-b="cur.d"></span></p>
+          <span class="tk"><span data-b="cur.tk"></span></span>
+        </div>
+        <div>
+          <div class="stepp" data-step="0">
+            <div class="panel">
+              <div class="mlist">
+                <div class="mrow"><span class="meta"><span class="tagr">● real</span>Reclame Aqui · 07/10/2026</span><span>Não consigo sacar R$ 15,00 que tenho disponível na plataforma.</span></div>
+                <div class="mrow"><span class="meta"><span class="tagr">● real</span>Reclame Aqui · 06/11/2026</span><span>Fiz a solicitação de afiliação a uma marca no dia 30 e não tive retorno.</span></div>
+                <div class="mrow"><span class="meta"><span class="tagr">● real</span>Reclame Aqui · 05/11/2026</span><span>Comecei agora e não entendo o link 2YOU de divulgação.</span></div>
+                <div class="mrow"><span class="meta"><span class="tagr">● real</span>Reclame Aqui · 08/10/2026</span><span>Preciso configurar meus dados bancários para receber e não tenho retorno.</span></div>
+                <div class="mrow"><span class="meta"><span class="tage">◌ exemplo</span>WhatsApp</span><span>Oi, aqui é a Júlia Souza, meu número é (11) 98765-4321. Tenho R$ 12 de saldo e o botão de sacar não funciona.</span></div>
+                <div class="mrow"><span class="meta"><span class="tage">◌ exemplo</span>E-mail</span><span>Olá, sou o Pedro (pedro.lima@email.com, CPF 123.456.789-00). Por que não consigo sacar meu saldo?</span></div>
+              </div>
+              <p class="note">E mais 9 mensagens. ● reclamação real, resumida e sem nomes · ◌ mensagem inventada para testar a anonimização.</p>
+            </div>
+          </div>
+          <div class="stepp" data-step="1">
+            <div class="panel">
+              <div class="pair"><div class="box"><span class="lbl">WhatsApp · original</span>Oi, aqui é a <span class="strike">Júlia Souza</span>, meu número é <span class="strike">(11) 98765-4321</span>. Tenho R$ 12 de saldo e o botão de sacar não funciona.</div><span class="arrow" aria-hidden="true">→</span><div class="box out"><span class="lbl">vai para a IA</span>Oi, aqui é a <span class="mask">[NOME]</span>, meu número é <span class="mask">[TELEFONE]</span>. Tenho R$ 12 de saldo e o botão de sacar não funciona.</div></div>
+              <div class="pair"><div class="box"><span class="lbl">E-mail · original</span>Olá, sou o <span class="strike">Pedro</span> (<span class="strike">pedro.lima@email.com</span>, CPF <span class="strike">123.456.789-00</span>). Por que não consigo sacar meu saldo?</div><span class="arrow" aria-hidden="true">→</span><div class="box out"><span class="lbl">vai para a IA</span>Olá, sou o <span class="mask">[NOME]</span> (<span class="mask">[E-MAIL]</span>, CPF <span class="mask">[CPF]</span>). Por que não consigo sacar meu saldo?</div></div>
+              <p class="statusline">15 mensagens, <b>2 tinham dado pessoal</b>. Nenhum nome, telefone, e-mail ou CPF chega ao modelo.</p>
+            </div>
+          </div>
+          <div class="stepp" data-step="2">
+            <div class="panel">
+              <div class="plot" role="img" aria-label="15 dúvidas se juntando em 7 temas">
+                <span class="dot" style="--x0: 8%; --y0: 15%; --x1: 21%; --y1: 30%;"></span>
+                <span class="dot" style="--x0: 55%; --y0: 85%; --x1: 26%; --y1: 26%;"></span>
+                <span class="dot ex" style="--x0: 90%; --y0: 20%; --x1: 24%; --y1: 37%;"></span>
+                <span class="dot ex" style="--x0: 40%; --y0: 60%; --x1: 29%; --y1: 33%;"></span>
+                <span class="dot" style="--x0: 20%; --y0: 80%; --x1: 70%; --y1: 24%;"></span>
+                <span class="dot" style="--x0: 65%; --y0: 50%; --x1: 75%; --y1: 29%;"></span>
+                <span class="dot ex" style="--x0: 95%; --y0: 85%; --x1: 72%; --y1: 35%;"></span>
+                <span class="dot" style="--x0: 35%; --y0: 10%; --x1: 27%; --y1: 72%;"></span>
+                <span class="dot" style="--x0: 80%; --y0: 60%; --x1: 32%; --y1: 78%;"></span>
+                <span class="dot ex" style="--x0: 10%; --y0: 50%; --x1: 30%; --y1: 66%;"></span>
+                <span class="dot" style="--x0: 50%; --y0: 20%; --x1: 70%; --y1: 72%;"></span>
+                <span class="dot ex" style="--x0: 25%; --y0: 40%; --x1: 75%; --y1: 76%;"></span>
+                <span class="dot" style="--x0: 70%; --y0: 10%; --x1: 90%; --y1: 50%;"></span>
+                <span class="dot" style="--x0: 85%; --y0: 40%; --x1: 52%; --y1: 52%;"></span>
+                <span class="dot" style="--x0: 45%; --y0: 90%; --x1: 9%; --y1: 52%;"></span>
+                <span class="clabel" style="left: 25%; top: 28%;">Saque</span>
+                <span class="clabel" style="left: 72%; top: 24%;">Afiliação</span>
+                <span class="clabel" style="left: 30%; top: 70%;">Link</span>
+                <span class="clabel" style="left: 72%; top: 72%;">Dados bancários</span>
+                <span class="clabel" style="left: 88%; top: 50%;">Marca</span>
+                <span class="clabel" style="left: 52%; top: 52%;">Cupom</span>
+                <span class="clabel" style="left: 11%; top: 52%;">Amostra</span>
+              </div>
+              <p class="note">Mapa ilustrativo: as posições mostram a ideia, não os números do vetor. Borda tracejada = mensagem de exemplo.</p>
+              <div class="tbl"><table>
+                <thead><tr><th>Tema</th><th>Dúvidas</th><th>Canais</th></tr></thead>
+                <tbody>
+                  <tr><td><b>Saque não libera</b></td><td class="num">4</td><td>Reclame Aqui, WhatsApp, e-mail</td></tr>
+                  <tr><td><b>Afiliação sem resposta</b></td><td class="num">3</td><td>Reclame Aqui, e-mail</td></tr>
+                  <tr><td><b>Link de divulgação</b></td><td class="num">3</td><td>Reclame Aqui, WhatsApp</td></tr>
+                  <tr><td><b>Dados bancários</b></td><td class="num">2</td><td>Reclame Aqui, WhatsApp</td></tr>
+                  <tr><td><b>Marca não responde</b></td><td class="num">1</td><td>Reclame Aqui</td></tr>
+                  <tr><td><b>Cupom</b></td><td class="num">1</td><td>Reclame Aqui</td></tr>
+                  <tr><td><b>Amostra</b></td><td class="num">1</td><td>Reclame Aqui</td></tr>
+                </tbody>
+              </table></div>
+              <p class="statusline"><b>15 vetores → 7 temas.</b> “Não consigo sacar R$ 15” e “o botão de saque fica cinza” caem no mesmo tema, mesmo com palavras diferentes.</p>
+            </div>
+          </div>
+          <div class="stepp" data-step="3">
+            <div class="panel">
+              <div class="tbl"><table>
+                <thead><tr><th>Tema</th><th>Tutorial mais parecido</th><th>Semelhança</th><th>Situação</th></tr></thead>
+                <tbody>
+                  <tr><td><b>Saque não libera</b></td><td>Guia do app (só um trecho)</td><td class="num">0,43</td><td><span class="chip wr">Falta escrever</span></td></tr>
+                  <tr><td><b>Afiliação sem resposta</b></td><td>Como se afiliar a uma marca</td><td class="num">0,20</td><td><span class="chip dc">Falta decidir</span></td></tr>
+                  <tr><td><b>Link de divulgação</b></td><td>Como criar meu link 2YOU</td><td class="num">0,83</td><td><span class="chip ok">Já existe</span></td></tr>
+                  <tr><td><b>Dados bancários</b></td><td>nenhum parecido</td><td class="num">0,00</td><td><span class="chip dc">Falta decidir</span></td></tr>
+                  <tr><td><b>Marca não responde</b></td><td>Como se afiliar a uma marca</td><td class="num">0,31</td><td><span class="chip dc">Falta decidir</span></td></tr>
+                  <tr><td><b>Cupom</b></td><td>Como criar cupom de desconto</td><td class="num">0,55</td><td><span class="chip ok">Já existe</span></td></tr>
+                  <tr><td><b>Amostra</b></td><td>Como solicitar uma amostra</td><td class="num">0,68</td><td><span class="chip ok">Já existe</span></td></tr>
+                </tbody>
+              </table></div>
+              <p class="statusline"><b>Falta escrever</b>: a regra existe, a IA rascunha. <b>Falta decidir</b>: a regra não existe, a pergunta vai para Financeiro, Comercial ou Produto.</p>
+            </div>
+          </div>
+          <div class="stepp" data-step="4">
+            <div class="panel two">
+              <pre class="json">{
+  "titulo": "Por que não consigo sacar meu saldo?",
+  "passos": [
+    {"texto": "O saque mínimo é de R$ 20,00.", "regra": "R1"},
+    {"texto": "Saque abaixo de R$ 10.000,00 tem
+              taxa de R$ 3,67.", "regra": "R2"},
+    {"texto": "Cartão libera em D+30; Pix e
+              boleto em D+2.", "regra": "R3"},
+    {"texto": "Pedido até 12h é pago em até
+              1 dia útil.", "regra": "R4"}
+  ],
+  "precisa_confirmar": [
+    "Prazo da reserva de garantia -> Financeiro"
+  ],
+  "tela_do_app": "Carteira > botão Sacar"
+}</pre>
+              <div class="card draft">
+                <span class="chip ok">Rascunho · aguardando aprovação</span>
+                <h3 class="caret">Por que não consigo sacar meu saldo?</h3>
+                <ol class="steps">
+                  <li><span class="k">1</span><span>O saque mínimo é de R$ 20,00.<br><span class="src-tag">R1 · Guia do app YouShop Creators</span></span></li>
+                  <li><span class="k">2</span><span>Saque abaixo de R$ 10.000,00 tem taxa de R$ 3,67.<br><span class="src-tag">R2 · Guia do app YouShop Creators</span></span></li>
+                  <li><span class="k">3</span><span>Cartão libera em D+30. Pix ou boleto, em D+2.<br><span class="src-tag">R3 · Primeiros passos para se afiliar</span></span></li>
+                  <li><span class="k">4</span><span>Pedido até 12h é pago em até 1 dia útil.<br><span class="src-tag">R4 · Guia do app YouShop Creators</span></span></li>
+                </ol>
+                <div class="confirm"><b>Precisa confirmar → Financeiro.</b> O guia não diz o prazo da reserva de garantia, então a IA não escreve um.</div>
+              </div>
+            </div>
+          </div>
+          <div class="stepp" data-step="5">
+            <div class="panel two">
+              <div class="card">
+                <h3>Rascunho #1 · Saque não libera</h3>
+                <ul class="checks">
+                  <li>R1 confere com o Guia do app</li>
+                  <li>R2 confere com o Guia do app</li>
+                  <li>R3 confere com Primeiros passos</li>
+                  <li>R4 confere com o Guia do app</li>
+                </ul>
+                <p class="statusline">status: <b><span data-b="apStatus"></span></b></p>
+                <div class="ctas">
+                  <button class="btn" type="button" id="bAp">Aprovar e publicar</button>
+                  <button class="btn light" type="button" id="bUnap">Pedir ajuste</button>
+                </div>
+              </div>
+              <pre class="json"><span data-b="sqlLog"></span></pre>
+            </div>
+          </div>
+          <div class="stepp" data-step="6">
+            <div class="panel two">
+              <div style="display: grid; gap: 12px;">
+                <div class="card">
+                  <span class="chip ok">Publicado na Central de Ajuda</span>
+                  <h3>Por que não consigo sacar meu saldo?</h3>
+                  <p class="muted" style="font-size: 14px;">4 passos, cada um com a regra oficial de onde veio.</p>
+                </div>
+                <div class="card">
+                  <span class="chip ok">Publicado no app</span>
+                  <h3>Carteira › botão Sacar desativado</h3>
+                  <p class="muted" style="font-size: 14px;">O aviso aparece na tela em que a dúvida nasce. Troque o modo ao lado para comparar.</p>
+                </div>
+              </div>
+              <div class="phone-col">
+                <div class="toggle" role="group" aria-label="Tela da Carteira">
+                  <button type="button" id="tHoje" aria-pressed="false">Hoje</button>
+                  <button type="button" id="tViva" aria-pressed="true">Com a Central Viva</button>
+                </div>
+                <div class="phone" role="img" aria-label="Tela da Carteira no app, exemplo">
+                  <div class="screen">
+                    <div class="apphead">Carteira</div>
+                    <div class="bal"><div class="l">Saldo disponível</div><div class="v">R$ 15,00</div><div class="sacar">Sacar</div></div>
+                    <div id="vivaHint">
+                      <div class="hint"><b>Faltam R$ 5,00 para o saque mínimo.</b><span>O saque mínimo é R$ 20,00. Vendas no cartão liberam em 30 dias.</span><u style="font-weight: 700;">Por que não consigo sacar?</u></div>
+                    </div>
+                    <div class="list"><div><span>Venda · cartão</span><b>D+30</b></div><div><span>Venda · Pix</span><b>D+2</b></div><div><span>Reserva de garantia</span><b>1%</b></div></div>
+                  </div>
+                </div>
+                <p class="note">Tela de exemplo</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="codigo">
+    <div class="inner">
+      <div class="sec-head">
+        <div><span class="eyebrow">Por dentro do código</span><h2>Um programa Python que roda de ponta a ponta</h2></div>
+        <p class="lead">Sem argumentos, roda no modo demonstração, sem internet e sem chave. Com <span class="tech">--claude</span>, o rascunho é escrito pelo Claude pela API. Trechos reais de <span class="tech">central_viva_agente.py</span>.</p>
+      </div>
+      <div class="code-wrap">
+        <div class="codetabs" role="tablist" aria-label="Trechos do código">
+          <div id="ctabs" style="display:grid;gap:8px"></div>
+          <a class="btn light" href="https://github.com/nathanmotadev/central-viva/blob/main/agente/central_viva_agente.py" target="_blank" rel="noopener" style="justify-self: start; margin-top: 8px;">Abrir o arquivo no GitHub</a>
+        </div>
+        <div class="codebox">
+          <div class="bar"><span><span data-b="code.file"></span></span><span><span data-b="code.lang"></span></span></div>
+          <pre><span data-b="code.src"></span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec collab" id="arquitetura">
+    <div class="inner collab-grid">
+      <div style="display: grid; gap: 16px;">
+        <span class="eyebrow">Arquitetura</span>
+        <h2>Peças conhecidas, cada uma com um papel</h2>
+        <p class="lead">A IA só entra onde é preciso entender ou escrever texto. Números e regras vêm sempre do sistema.</p>
+        <div class="tbl"><table>
+          <thead><tr><th>Parte</th><th>Para quê</th></tr></thead>
+          <tbody>
+            <tr><td><span class="tech">Python</span></td><td>Orquestra o pipeline: anonimiza, agrupa, compara e salva.</td></tr>
+            <tr><td><span class="tech">Claude API</span></td><td>Rascunha com saída em JSON de esquema fixo.</td></tr>
+            <tr><td><span class="tech">pgvector</span></td><td>Acha dúvidas com o mesmo sentido, mesmo sem palavras em comum.</td></tr>
+            <tr><td><span class="tech">SQL</span></td><td>Conta repetições por tema e guarda cada regra com a fonte.</td></tr>
+            <tr><td><span class="tech">tela web</span></td><td>O time lê, edita e aprova antes de publicar.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="orbit" aria-label="Canais de entrada e onde publica">
+        <span class="orbit-label">Canais de entrada</span>
+        <div class="orbit-row">
+          <div class="bub"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.4-4A8 8 0 1 1 8 19z"></path></svg></i>WhatsApp</div>
+          <div class="bub"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg></i>E-mail</div>
+          <div class="bub center"><i><span class="mark" aria-hidden="true"></span></i>Central Viva</div>
+          <div class="bub"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h3l6 4V6L6 10z"></path><path d="M16 9a4 4 0 0 1 0 6"></path></svg></i>Reclame Aqui</div>
+          <div class="bub"><i><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg></i>Busca sem resultado</div>
+        </div>
+        <span class="orbit-label">Publica em</span>
+        <div class="orbit-row">
+          <div class="bub"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"></path><path d="M9 10h6M9 14h6"></path></svg></i>Central de Ajuda</div>
+          <div class="bub"><i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"></rect><path d="M11 18h2"></path></svg></i>Tela do app</div>
+          <div class="bub"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"></path><path d="M9 12l2 2 4-4"></path></svg></i>Área dona<small>quando falta decidir</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="regras">
+    <div class="inner">
+      <div class="sec-head">
+        <div><span class="eyebrow">Regras da IA</span><h2>O que o agente nunca faz</h2></div>
+        <p class="lead">Cada regra está no código e no teste. Antes de ligar, a IA precisa achar as 10 lacunas da pesquisa e classificar certo as 5 de cada tipo.</p>
+      </div>
+      <div class="rules">
+        <div class="rulec"><span class="n">1</span><h3>Ler dado pessoal</h3><p>Nome, CPF, telefone e e-mail saem antes de qualquer chamada de IA.</p></div>
+        <div class="rulec"><span class="n">2</span><h3>Inventar regra</h3><p>Sem regra oficial, nada de rascunho. A pergunta vai para a área dona.</p></div>
+        <div class="rulec"><span class="n">3</span><h3>Escrever sem fonte</h3><p>Cada passo do tutorial cita a regra de onde veio.</p></div>
+        <div class="rulec"><span class="n">4</span><h3>Publicar sozinho</h3><p>Nada vai ao ar sem uma pessoa do time aprovar.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="inner">
+      <div class="foot-top">
+        <div class="author">
+          <span class="seal" aria-hidden="true">NM</span>
+          <div><h3>Nathan Mota de Barros</h3><p class="muted">2º semestre, Fatec São Paulo. Projeto para o Desafio de Inovação do Programa de Estágio YouShop 2027.</p></div>
+        </div>
+        <ul class="links">
+          <li><a href="https://claude.ai/artifact/1LvsWN7nuswoZhn9fkKvpw" target="_blank" rel="noopener"><span class="t">O agente por dentro</span><span class="d">Cada passo com dúvidas reais, clicável.</span><span class="go" aria-hidden="true">↗</span></a></li>
+          <li><a href="https://claude.ai/artifact/LwsyJBfcxh4n76XKwFwPuQ" target="_blank" rel="noopener"><span class="t">A experiência</span><span class="d">A tela do time e a tela do creator.</span><span class="go" aria-hidden="true">↗</span></a></li>
+          <li><a href="https://claude.ai/artifact/MPbQj3nzquqyKgjUfVBRzT" target="_blank" rel="noopener"><span class="t">Documento completo</span><span class="d">Problema, solução, viabilidade e ética.</span><span class="go" aria-hidden="true">↗</span></a></li>
+          <li><a href="https://github.com/nathanmotadev/central-viva" target="_blank" rel="noopener"><span class="t">Repositório</span><span class="d">Código do agente e evidências.</span><span class="go" aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
+      <div class="foot-bottom">
+        <p>Todos os dados são públicos e foram coletados em 28 e 29/11/2026: Central de Ajuda da YouShop (110 tutoriais), Reclame Aqui da YouShop (163 reclamações, de 2024 a 27/11/2026), app YouShop Creators e o PDF do desafio. Não houve entrevistas nem acesso a dados internos. Reclamações aparecem resumidas e sem nomes; mensagens de WhatsApp e e-mail são exemplos inventados. Números estimados estão marcados como [palpite].</p>
+        <div class="hexes" aria-label="Princípios">
+          <div class="hex"><svg viewBox="0 0 78 88" aria-hidden="true"><polygon points="39,2 76,23 76,65 39,86 2,65 2,23"></polygon></svg><span><i></i>LGPD</span></div>
+          <div class="hex"><svg viewBox="0 0 78 88" aria-hidden="true"><polygon points="39,2 76,23 76,65 39,86 2,65 2,23"></polygon></svg><span><i></i>Aprovação humana</span></div>
+          <div class="hex"><svg viewBox="0 0 78 88" aria-hidden="true"><polygon points="39,2 76,23 76,65 39,86 2,65 2,23"></polygon></svg><span><i></i>Fonte em cada passo</span></div>
+          <div class="hex"><svg viewBox="0 0 78 88" aria-hidden="true"><polygon points="39,2 76,23 76,65 39,86 2,65 2,23"></polygon></svg><span><i></i>Dados anonimizados</span></div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+<script>
+class DCLogic{constructor(p){this.props=p||{};this.state={}}setState(s){Object.assign(this.state,s);render()}}
+
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: 0, viva: true, approved: false, code: 0 }; }
+  renderVals() {
+    var self = this;
+    var steps = [
+      { n: 'Entrada', t: 'As dúvidas chegam', d: 'O agente lê os canais onde o creator já pede ajuda: 10 reclamações reais do Reclame Aqui e 5 mensagens de exemplo de WhatsApp e e-mail.', tk: 'WhatsApp · e-mail · Reclame Aqui' },
+      { n: 'Anonimizar', t: 'Dados pessoais saem antes da IA', d: 'Expressões regulares trocam nome, telefone, e-mail e CPF por marcadores. Só o texto limpo segue (LGPD).', tk: 'Python · regex' },
+      { n: 'Agrupar', t: 'Dúvidas parecidas viram um tema', d: 'Cada mensagem vira um vetor. Vetores próximos falam da mesma coisa. Em produção, o pgvector acha as vizinhas mais próximas.', tk: 'embeddings + pgvector' },
+      { n: 'Comparar', t: 'O tema já tem resposta na Central?', d: 'Cada tema é comparado com os tutoriais e com as regras oficiais. O resultado decide o caminho.', tk: 'busca vetorial + SQL' },
+      { n: 'Rascunhar', t: 'O Claude escreve só com regras oficiais', d: 'O tema mais repetido sem tutorial é o saque. O modelo recebe as dúvidas limpas e as regras, e devolve um JSON de esquema fixo.', tk: 'Claude API · json_schema' },
+      { n: 'Aprovar', t: 'Uma pessoa aprova antes de publicar', d: 'A tela de aprovação mostra as fontes. Cada decisão é gravada no banco. Experimente aprovar.', tk: 'tela web + SQL' },
+      { n: 'Publicar', t: 'Na Central e na tela do app', d: 'O tutorial vai para a Central de Ajuda e aparece na Carteira, quando o botão Sacar está desativado.', tk: 'Central de Ajuda + app' }
+    ];
+    var i = this.state.step;
+    var cur = Object.assign({ num: '0' + (i + 1) }, steps[i]);
+    var tabs = steps.map(function (s, j) {
+      return { n: s.n, num: '0' + (j + 1), sel: j === i ? 'true' : 'false', pick: function () { self.setState({ step: j }); } };
+    });
+    var codes = [
+      { n: 'Anonimizar', d: 'Tira dados pessoais antes da IA', file: 'agente/central_viva_agente.py · etapa 2', lang: 'Python',
+        src: 'def anonimizar(t):\n    t = re.sub(r"[\\w.+-]+@[\\w-]+\\.[\\w.]+", "[E-MAIL]", t)\n    t = re.sub(r"\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "[CPF]", t)\n    t = re.sub(r"\\(?\\d{2}\\)?\\s?9?\\d{4}-?\\d{4}", "[TELEFONE]", t)\n    t = re.sub(r"(aqui é (?:a|o)|sou (?:a|o)|meu nome é)\\s+[A-ZÁÉÍÓÚ][a-záéíóúãõç]+",\n               r"\\1 [NOME]", t)\n    return t' },
+      { n: 'Comparar', d: 'Separa falta escrever de falta decidir', file: 'agente/central_viva_agente.py · etapa 5', lang: 'Python',
+        src: 'def comparar(textos, regras):\n    """ja_existe      -> há tutorial próprio: levar para a tela do app\n       falta_escrever -> há regra oficial, sem tutorial: a IA rascunha\n       falta_decidir  -> a regra não existe: vai para a área dona"""\n    centro = embed(" ".join(textos))\n    tut, nota = max(((t, cos(centro, embed(d))) for t, d in TUTORIAIS.items()),\n                    key=lambda x: x[1])\n    proprio = tut != "Guia do app YouShop Creators" and nota >= 0.30\n    faltas = [r for r in regras if r.get("falta")]\n    completas = [r for r in regras if not r.get("falta")]\n    if proprio and not faltas:\n        return "ja_existe", tut, nota, faltas\n    if completas and not proprio:\n        return "falta_escrever", tut, nota, faltas\n    return "falta_decidir", tut, nota, faltas' },
+      { n: 'Rascunhar com o Claude', d: 'Só regras oficiais, saída em JSON', file: 'agente/central_viva_agente.py · etapa 6', lang: 'Python',
+        src: 'def rascunhar_com_claude(duvidas, regras):\n    import anthropic\n    cliente = anthropic.Anthropic()   # chave em ANTHROPIC_API_KEY\n    prompt = (\n        "Use SOMENTE as regras oficiais abaixo. Cada passo cita o id da regra.\\n"\n        "Se a dúvida pedir algo que nenhuma regra responde, NÃO invente: "\n        "coloque em precisa_confirmar.\\n\\n"\n        f"Dúvidas (anonimizadas): {json.dumps(duvidas, ensure_ascii=False)}\\n"\n        f"Regras oficiais: {json.dumps(regras, ensure_ascii=False)}"\n    )\n    resp = cliente.messages.create(\n        model="claude-sonnet-5-5", max_tokens=16000,\n        output_config={"format": {"type": "json_schema", "schema": ESQUEMA}},\n        messages=[{"role": "user", "content": prompt}],\n    )\n    return json.loads(next(b.text for b in resp.content if b.type == "text"))' },
+      { n: 'Banco e pgvector', d: 'Temas, rascunhos e vizinhos', file: 'agente/central_viva_agente.py · etapa 7', lang: 'SQL',
+        src: 'CREATE TABLE mensagem (id INTEGER PRIMARY KEY, canal TEXT, data TEXT,\n                       texto_anonimo TEXT, tema_id INTEGER);\nCREATE TABLE tema     (id INTEGER PRIMARY KEY, nome TEXT, qtd INTEGER,\n                       situacao TEXT, tutorial_proximo TEXT);\nCREATE TABLE rascunho (id INTEGER PRIMARY KEY, tema_id INTEGER, json TEXT,\n                       status TEXT, aprovado_por TEXT);\n\n-- Em produção (PostgreSQL + pgvector):\nALTER TABLE mensagem ADD COLUMN vetor vector(1024);\nSELECT id FROM mensagem ORDER BY vetor <=> :vetor_nova LIMIT 10;' },
+      { n: 'Saída real', d: 'python central_viva_agente.py', file: 'agente/saida_demo.txt', lang: 'terminal',
+        src: '== 1-2. Entrada anonimizada ==\n  15 mensagens, 2 tinham dado pessoal\n\n== 3-4. Embeddings e agrupamento ==\n  15 vetores -> 7 temas\n\n== 5. Comparação com a Central ==\n  tema 1: saque      4 msg  -> falta_escrever  (0.43)\n  tema 2: afiliacao  3 msg  -> falta_decidir   (0.20)\n  tema 3: link       3 msg  -> ja_existe       (0.83)\n  tema 4: banco      2 msg  -> falta_decidir\n  tema 5: marca      1 msg  -> falta_decidir   (0.31)\n  tema 6: cupom      1 msg  -> ja_existe       (0.55)\n  tema 7: amostra    1 msg  -> ja_existe       (0.68)\n\n== 7. Aprovação humana ==\n  rascunho (1, \'saque\', \'publicado\', \'suporte\')\n\n== 8. Publicação ==\n  Central de Ajuda: \'Por que não consigo sacar meu saldo?\'\n  App: Carteira > botão Sacar (quando estiver desativado)' }
+    ];
+    var ci = this.state.code;
+    var ctabs = codes.map(function (c, j) {
+      return { n: c.n, d: c.d, sel: j === ci ? 'true' : 'false', pick: function () { self.setState({ code: j }); } };
+    });
+    var ap = this.state.approved;
+    var sqlLog = "INSERT INTO rascunho (tema_id, json, status)\n  VALUES (1, '{...}', 'aguardando_aprovacao');" +
+      (ap ? "\n\nUPDATE rascunho SET status = 'aprovado',\n  aprovado_por = 'suporte' WHERE tema_id = 1;\n\nUPDATE rascunho SET status = 'publicado'\n  WHERE tema_id = 1 AND status = 'aprovado';\n\n-> (1, 'saque', 'publicado', 'suporte')" : "\n\n-- aguardando uma pessoa do time");
+    var viva = this.state.viva;
+    return {
+      cur: cur, tabs: tabs,
+      s0: i === 0, s1: i === 1, s2: i === 2, s3: i === 3, s4: i === 4, s5: i === 5, s6: i === 6,
+      next: function () { self.setState({ step: Math.min(6, i + 1) }); },
+      prev: function () { self.setState({ step: Math.max(0, i - 1) }); },
+      ctabs: ctabs, code: codes[ci],
+      apStatus: ap ? 'publicado' : 'aguardando_aprovacao', sqlLog: sqlLog,
+      approve: function () { self.setState({ approved: true }); },
+      unapprove: function () { self.setState({ approved: false }); },
+      viva: viva, vivaSel: viva ? 'true' : 'false', hojeSel: viva ? 'false' : 'true',
+      showViva: function () { self.setState({ viva: true }); },
+      showHoje: function () { self.setState({ viva: false }); }
+    };
+  }
+}
+
+var C=new Component({});
+function get(o,p){return p.split('.').reduce(function(a,k){return a&&a[k]},o)}
+function mk(list,host,cls){host.innerHTML='';list.forEach(function(t){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',t.sel);b.className=cls||'';var s=document.createElement('span');s.textContent=t.num||t.d;b.appendChild(s);if(t.num){b.appendChild(document.createTextNode(t.n));}else{b.insertBefore(document.createTextNode(t.n),s);}b.onclick=t.pick;host.appendChild(b)})}
+var first=true,lastStep=-1,lastCode=-1;
+function render(){var v=C.renderVals();
+ document.querySelectorAll('[data-b]').forEach(function(e){e.textContent=get(v,e.getAttribute('data-b'))});
+ mk(v.tabs,document.getElementById('tabs'));mk(v.ctabs,document.getElementById('ctabs'));
+ document.querySelectorAll('.stepp').forEach(function(e){var on=v['s'+e.getAttribute('data-step')];e.hidden=!on;if(on&&+e.getAttribute('data-step')!==lastStep){restart(e)}});
+ lastStep=C.state.step;
+ if(C.state.code!==lastCode){restart(document.querySelector('.codebox pre'));lastCode=C.state.code}
+ var h=document.getElementById('vivaHint');h.hidden=!v.viva;
+ document.getElementById('tViva').setAttribute('aria-pressed',v.vivaSel);document.getElementById('tHoje').setAttribute('aria-pressed',v.hojeSel);
+ document.querySelectorAll('.step-desc h3,.step-desc p').forEach(restart);
+}
+function restart(e){if(!e)return;e.querySelectorAll('*').forEach(function(x){x.style.animation='none';x.offsetHeight;x.style.animation=''});e.style.animation='none';e.offsetHeight;e.style.animation=''}
+document.getElementById('bPrev').onclick=function(){C.renderVals().prev()};
+document.getElementById('bNext').onclick=function(){C.renderVals().next()};
+document.getElementById('bAp').onclick=function(){C.renderVals().approve()};
+document.getElementById('bUnap').onclick=function(){C.renderVals().unapprove()};
+document.getElementById('tViva').onclick=function(){C.renderVals().showViva()};
+document.getElementById('tHoje').onclick=function(){C.renderVals().showHoje()};
+render();
+</script>
+</body>
+</html>
