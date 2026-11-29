@@ -8,9 +8,9 @@
 <style>[hidden]{display:none!important}</style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&amp;family=Poppins:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap">
 <style>
-html{scroll-behavior:smooth}body{margin:0;background:#174D4C}
+html{scroll-behavior:smooth}body{margin:0;background:#fff}
 a{color:inherit}a:hover{color:#11584A}
 .cv{
   --paper:#F4F5F0; --card:#FFFFFF; --line:#E1E5DA; --line-strong:#CBD2C2;
@@ -441,6 +441,98 @@ a{color:inherit}a:hover{color:#11584A}
 @media (max-width:700px){.two,.pair{grid-template-columns:minmax(0,1fr)}.pair .arrow{transform:rotate(90deg)}.mrow{grid-template-columns:minmax(0,1fr)}.rules{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style>
+/* ===== Alternativa: hero escuro com luz teal vindo de baixo, seções brancas limpas, DM Sans leve ===== */
+.cv{font-family:'DM Sans','Helvetica Neue',Arial,sans-serif;background:#FFFFFF;color:#0B1716}
+.cv h1,.cv h2{font-weight:300;letter-spacing:-.025em}
+.cv h3{font-weight:500}
+.btn{background:#FFFFFF;color:#0B1716;font-weight:500}
+.btn:hover{background:#E9F7F1;color:#0B1716}
+.btn::after{content:"→";width:auto;height:auto;background:none;box-shadow:none;font-size:15px}
+.btn.light{background:transparent;color:#FFFFFF;border:1px solid rgba(255,255,255,.35)}
+.btn.light::after{content:"→";background:none}
+.nav-wrap{position:absolute;left:0;right:0;top:0}
+.nav{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding-left:0}
+.nav ul a{color:rgba(255,255,255,.75)}.nav .brand{color:#fff}
+.mark::after{background:#05100F}
+/* hero */
+.hero{margin:0;width:100%;max-width:none;border:0;border-radius:0;box-shadow:none;padding-top:clamp(120px,14vw,190px);
+  background:radial-gradient(70% 70% at 50% 115%,#C9F5DC 0%,#5FD3B0 22%,#178C7A 45%,rgba(10,60,58,.0) 75%),linear-gradient(180deg,#05100F 0%,#08201F 55%,#0E4A45 100%)}
+.hero::before{display:none}
+.hero-top{max-width:none;text-align:left;justify-items:start;margin:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"eb eb" "h1 lead" "h1 ctas";column-gap:56px;row-gap:18px;align-items:end;padding-bottom:clamp(56px,8vw,110px)}
+.hero-top .eyebrow{grid-area:eb}
+.hero-top h1{grid-area:h1;color:#fff}
+.hero-top .lead{grid-area:lead;margin:0;color:rgba(255,255,255,.85)!important;font-size:16px}
+.hero-top .ctas{grid-area:ctas;justify-content:flex-start}
+.eyebrow{font-size:12px;font-weight:500;color:#0B1716;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:3px 10px}
+.hero .eyebrow{color:rgba(255,255,255,.85)}
+.eyebrow::before{background:#5FD3B0;box-shadow:none;width:5px;height:5px}
+.hero .grid-band{border-top:1px solid rgba(255,255,255,.18)}
+.hero .stats > div{text-align:left;justify-items:start;border-color:rgba(255,255,255,.18)!important}
+.hero .stat b{color:#fff;font-weight:300;font-size:clamp(34px,3.6vw,48px)}
+.hero .stat b small{color:rgba(255,255,255,.7)}
+.hero .stat p{color:rgba(255,255,255,.8)}
+.hero .band-note{text-align:left;color:rgba(255,255,255,.6)}
+/* seções claras */
+.light{background:#FFFFFF;color:#0B1716}
+.light h2,.light h3{color:#0B1716}
+.light .lead,.light .muted{color:#4F5E5B}
+.light .eyebrow{background:#F1F4F3;border-color:#E3E8E6;color:#0B1716}
+.light .tech{background:#F1F4F3;border-color:#E3E8E6;color:#0F5C52}
+.light table th{color:#6B7A77;border-color:#D9DFDD}
+.light table td{border-color:#EAEEED}
+.light .codetabs button{background:#F5F7F6;border-color:#E6EBE9;color:#0B1716}
+.light .codetabs button span{color:#6B7A77}
+.light .codetabs button[aria-selected="true"]{background:#0B1716;border-color:#0B1716;color:#fff}
+.light .codetabs button[aria-selected="true"] span{color:#9FD9C6}
+.light .btn.light{color:#0B1716;border-color:#D3DBD8}
+.light .codebox{background:#0B1716}
+.collab.light{border-color:#EEF1F0}
+.light .orbit{background:none}
+.light .orbit-label{color:#6B7A77}
+.light .bub{color:#0B1716}
+.light .bub i{background:#F5F7F6;border-color:#E6EBE9}
+.light .bub i svg{stroke:#0F5C52}
+.light .bub.center i{background:#0B1716;box-shadow:none}
+.light .bub.center i .mark::after{background:#0B1716}
+.rules{gap:12px}
+.light .rulec{background:#F5F7F6;border:0;border-radius:16px;min-height:220px;align-content:space-between}
+.light .rulec p{color:#5B6A67;font-size:13.5px}
+.light .rulec .n{background:#FCE4EC;color:#B0285A}
+.light .rulec:nth-child(2) .n{background:#E3F7E9;color:#1E7A45}
+.light .rulec:nth-child(3) .n{background:#E3EEFB;color:#2457A8}
+.light .rulec:nth-child(4) .n{background:#EEE7FB;color:#5B3BB0}
+/* lista em degradê */
+.biglist{background:#0A0F0F;color:#fff;text-align:center}
+.biglist .inner{display:grid;gap:22px;justify-items:center}
+.biglist ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.biglist li{font-size:clamp(24px,3.2vw,40px);font-weight:300;letter-spacing:-.015em;line-height:1.3}
+.biglist li:nth-child(1),.biglist li:nth-child(7){opacity:.35}
+.biglist li:nth-child(2),.biglist li:nth-child(6){opacity:.55}
+.biglist li:nth-child(3),.biglist li:nth-child(5){opacity:.8}
+.biglist li:nth-child(4){opacity:1;color:#9FF0CC}
+.biglist .eyebrow{color:rgba(255,255,255,.85)}
+.dark{background:#0A0F0F}
+.dark::before{background:radial-gradient(50% 50% at 50% 100%,rgba(95,211,176,.22) 0%,rgba(95,211,176,0) 70%)}
+/* faq */
+.faq-alt{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:start}
+.faq-alt details{border:1px solid #E6EBE9;border-radius:12px;margin-bottom:10px;background:#fff}
+.faq-alt summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:12px;padding:16px 18px;font-weight:500;font-size:15.5px}
+.faq-alt summary::-webkit-details-marker{display:none}
+.faq-alt summary::after{content:"⌄";color:#6B7A77}
+.faq-alt details[open] summary::after{content:"⌃"}
+.faq-alt details p{padding:0 18px 16px;color:#5B6A67;font-size:14.5px}
+/* rodapé */
+.foot{background:radial-gradient(70% 90% at 50% 120%,#5FD3B0 0%,#178C7A 30%,rgba(10,60,58,0) 70%),#05100F;color:#fff;border:0;overflow:hidden}
+.foot .muted{color:rgba(255,255,255,.7)}
+.foot .links a .d{color:rgba(255,255,255,.65)}
+.foot .links,.foot .links li,.foot .foot-bottom{border-color:rgba(255,255,255,.14)}
+.foot .foot-bottom p{color:rgba(255,255,255,.6)}
+.wordmark{font-size:clamp(64px,15vw,210px);font-weight:500;letter-spacing:-.04em;line-height:.9;color:#fff;padding:10px 0 0;white-space:nowrap;overflow:hidden}
+.wordmark span{color:#BFF5DA}
+@media (max-width:1020px){.faq-alt{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.hero-top{grid-template-columns:minmax(0,1fr);grid-template-areas:"eb" "h1" "lead" "ctas"}.wordmark{font-size:17vw}}
+</style>
+<style>
 /* ===== Cores da marca YouShop Creators (aproximadas dos prints do app, 29/11/2026) ===== */
 .cv{--brand-g:linear-gradient(90deg,#3FCB6E 0%,#45B5A5 55%,#5A8FD8 100%);--brand-lime:#9BE22D;--brand-navy:#1E2A3B}
 .cv::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--brand-g);z-index:40}
@@ -498,7 +590,7 @@ a{color:inherit}a:hover{color:#11584A}
     <div class="inner">
       <div class="hero-top">
         <span class="eyebrow">Protótipo de IA · Central Viva</span>
-        <h1 style="font-size: clamp(34px, 4.6vw, 56px)">Uma dúvida entra. A <span class="hl">IA</span> devolve um tutorial com fonte.</h1>
+        <h1 style="font-size: clamp(40px, 5.6vw, 72px)">Uma dúvida entra. A <span class="hl">IA</span> devolve um tutorial com fonte.</h1>
         <p class="lead" style="color: #DCEFE7;">O agente lê as dúvidas dos creators, agrupa as repetidas e rascunha tutoriais só com regras oficiais. Uma pessoa aprova antes de ir ao ar.</p>
         <div class="ctas">
           <a class="btn" href="#demo">Rodar a demo</a>
@@ -519,6 +611,22 @@ a{color:inherit}a:hover{color:#11584A}
     </div>
   </header>
 
+  <section class="sec biglist" id="passos">
+    <div class="inner">
+      <span class="eyebrow">O que o agente faz</span>
+      <h2 style="color: #fff;">Sete passos, uma pessoa no comando</h2>
+      <ol>
+        <li>Recebe as dúvidas</li>
+        <li>Tira os dados pessoais</li>
+        <li>Agrupa as repetidas</li>
+        <li>Confere a Central de Ajuda</li>
+        <li>Rascunha com regra oficial</li>
+        <li>Espera uma pessoa aprovar</li>
+        <li>Publica na tela do app</li>
+      </ol>
+    </div>
+  </section>
+
   <section class="dark sec" id="demo">
     <div class="inner">
       <div class="demo-top">
@@ -529,8 +637,9 @@ a{color:inherit}a:hover{color:#11584A}
         </div>
         <div class="ctrl">
           <span class="status">Passo <span data-b="cur.num"></span> de 07</span>
+          <button class="btn" type="button" id="bRun" style="background: #9FF0CC;"><span data-b="runLabel"></span></button>
           <button class="btn light" type="button" id="bPrev">Voltar</button>
-          <button class="btn" type="button" id="bNext">Próximo passo</button>
+          <button class="btn light" type="button" id="bNext">Próximo passo</button>
         </div>
       </div>
       <div class="tabs" role="tablist" aria-label="Passos do agente" id="tabs">
@@ -718,7 +827,7 @@ a{color:inherit}a:hover{color:#11584A}
     </div>
   </section>
 
-  <section class="sec" id="codigo">
+  <section class="sec light" id="codigo">
     <div class="inner">
       <div class="sec-head">
         <div><span class="eyebrow">Por dentro do código</span><h2>Um programa Python que roda de ponta a ponta</h2></div>
@@ -737,7 +846,7 @@ a{color:inherit}a:hover{color:#11584A}
     </div>
   </section>
 
-  <section class="sec collab" id="arquitetura">
+  <section class="sec collab light" id="arquitetura">
     <div class="inner collab-grid">
       <div style="display: grid; gap: 16px;">
         <span class="eyebrow">Arquitetura</span>
@@ -773,7 +882,7 @@ a{color:inherit}a:hover{color:#11584A}
     </div>
   </section>
 
-  <section class="sec" id="regras">
+  <section class="sec light" id="regras">
     <div class="inner">
       <div class="sec-head">
         <div><span class="eyebrow">Regras da IA</span><h2>O que o agente nunca faz</h2></div>
@@ -788,6 +897,23 @@ a{color:inherit}a:hover{color:#11584A}
     </div>
   </section>
 
+  <section class="sec light" id="faq">
+    <div class="inner faq-alt">
+      <div style="display: grid; gap: 14px;">
+        <span class="eyebrow">Perguntas</span>
+        <h2>Perguntas frequentes</h2>
+        <p class="muted">Limites da IA, LGPD e o que já está pronto.</p>
+      </div>
+      <div>
+        <details open="open"><summary>A Central Viva é um chatbot?</summary><p>Não. Um chatbot responde com o que já está escrito. A Central Viva descobre o que falta escrever, rascunha o tutorial com fonte e entrega para uma pessoa aprovar.</p></details>
+        <details><summary>A IA pode publicar sozinha?</summary><p>Não. Nada vai ao ar sem uma pessoa do time aprovar, e todo tutorial mostra a fonte de cada regra.</p></details>
+        <details><summary>E quando a regra ainda não existe?</summary><p>A IA não rascunha e não inventa prazo nem valor. A lacuna vira uma pergunta para a área dona: Financeiro, Comercial ou Produto.</p></details>
+        <details><summary>Como ficam os dados pessoais?</summary><p>Nome, CPF, telefone e e-mail são removidos antes de qualquer chamada de IA, como a LGPD pede.</p></details>
+        <details><summary>O que já está pronto?</summary><p>O agente em Python roda de ponta a ponta no modo demonstração, com 15 dúvidas. Com a chave da API, o rascunho é escrito pelo Claude.</p></details>
+      </div>
+    </div>
+  </section>
+
   <footer class="foot">
     <div class="inner">
       <div class="foot-top">
@@ -796,8 +922,8 @@ a{color:inherit}a:hover{color:#11584A}
           <div><h3>Nathan Mota de Barros</h3><p class="muted">2º semestre, Fatec São Paulo. Projeto para o Desafio de Inovação do Programa de Estágio YouShop 2027.</p></div>
         </div>
         <ul class="links">
-          <li><a href="https://claude.ai/artifact/1LvsWN7nuswoZhn9fkKvpw" target="_blank" rel="noopener"><span class="t">O agente por dentro</span><span class="d">Cada passo com dúvidas reais, clicável.</span><span class="go" aria-hidden="true">↗</span></a></li>
-          <li><a href="https://claude.ai/artifact/LwsyJBfcxh4n76XKwFwPuQ" target="_blank" rel="noopener"><span class="t">A experiência</span><span class="d">A tela do time e a tela do creator.</span><span class="go" aria-hidden="true">↗</span></a></li>
+          <li><a href="prototipos/central-viva-por-dentro.html" target="_blank" rel="noopener"><span class="t">O agente por dentro</span><span class="d">Cada passo com dúvidas reais, clicável.</span><span class="go" aria-hidden="true">↗</span></a></li>
+          <li><a href="prototipos/central-viva-app.html" target="_blank" rel="noopener"><span class="t">A experiência</span><span class="d">A tela do time e a tela do creator.</span><span class="go" aria-hidden="true">↗</span></a></li>
           <li><a href="https://claude.ai/artifact/MPbQj3nzquqyKgjUfVBRzT" target="_blank" rel="noopener"><span class="t">Documento completo</span><span class="d">Problema, solução, viabilidade e ética.</span><span class="go" aria-hidden="true">↗</span></a></li>
           <li><a href="https://github.com/nathanmotadev/central-viva" target="_blank" rel="noopener"><span class="t">Repositório</span><span class="d">Código do agente e evidências.</span><span class="go" aria-hidden="true">↗</span></a></li>
         </ul>
@@ -811,6 +937,7 @@ a{color:inherit}a:hover{color:#11584A}
           <div class="hex"><svg viewBox="0 0 78 88" aria-hidden="true"><polygon points="39,2 76,23 76,65 39,86 2,65 2,23"></polygon></svg><span><i></i>Dados anonimizados</span></div>
         </div>
       </div>
+      <div class="wordmark" aria-hidden="true">Central <span>Viva</span></div>
     </div>
   </footer>
 </div>
@@ -818,7 +945,8 @@ a{color:inherit}a:hover{color:#11584A}
 class DCLogic{constructor(p){this.props=p||{};this.state={}}setState(s){Object.assign(this.state,s);render()}}
 
 class Component extends DCLogic {
-  constructor(props) { super(props); this.state = { step: 0, viva: true, approved: false, code: 0 }; }
+  constructor(props) { super(props); this.state = { step: 0, viva: true, approved: false, code: 0, running: false }; }
+  componentWillUnmount() { clearInterval(this.timer); }
   renderVals() {
     var self = this;
     var steps = [
@@ -859,6 +987,17 @@ class Component extends DCLogic {
       cur: cur, tabs: tabs,
       s0: i === 0, s1: i === 1, s2: i === 2, s3: i === 3, s4: i === 4, s5: i === 5, s6: i === 6,
       next: function () { self.setState({ step: Math.min(6, i + 1) }); },
+      runLabel: this.state.running ? 'Rodando…' : 'Rodar o agente',
+      runAll: function () {
+        clearInterval(self.timer);
+        self.setState({ step: 0, running: true, approved: false });
+        self.timer = setInterval(function () {
+          var s = self.state.step;
+          if (s === 4) { self.setState({ step: 5 }); setTimeout(function () { self.setState({ approved: true }); }, 1200); return; }
+          if (s >= 6) { clearInterval(self.timer); self.setState({ running: false }); return; }
+          self.setState({ step: s + 1 });
+        }, 2800);
+      },
       prev: function () { self.setState({ step: Math.max(0, i - 1) }); },
       ctabs: ctabs, code: codes[ci],
       apStatus: ap ? 'publicado' : 'aguardando_aprovacao', sqlLog: sqlLog,
@@ -886,6 +1025,7 @@ function render(){var v=C.renderVals();
  document.querySelectorAll('.step-desc h3,.step-desc p').forEach(restart);
 }
 function restart(e){if(!e)return;e.querySelectorAll('*').forEach(function(x){x.style.animation='none';x.offsetHeight;x.style.animation=''});e.style.animation='none';e.offsetHeight;e.style.animation=''}
+document.getElementById('bRun').onclick=function(){C.renderVals().runAll()};
 document.getElementById('bPrev').onclick=function(){C.renderVals().prev()};
 document.getElementById('bNext').onclick=function(){C.renderVals().next()};
 document.getElementById('bAp').onclick=function(){C.renderVals().approve()};
