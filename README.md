@@ -38,7 +38,6 @@ Tudo aqui se baseia em dados públicos. Os números estimados estão marcados co
 | --- | --- |
 | 🌐 Site do projeto | [nathanmotadev.github.io/central-viva](https://nathanmotadev.github.io/central-viva/) |
 | 🧪 Protótipo do agente (passo a passo) | [abrir](https://nathanmotadev.github.io/central-viva/prototipos/central-viva-por-dentro.html) |
-| 📱 Protótipo da experiência (time + app) | [abrir](https://nathanmotadev.github.io/central-viva/prototipos/central-viva-app.html) |
 | 📄 Documento da solução | [Central Viva: carências e solução](https://claude.ai/artifact/MPbQj3nzquqyKgjUfVBRzT) |
 | 🐍 Agente em Python | [agente/central_viva_agente.py](agente/central_viva_agente.py) |
 | 🔎 Evidências e fontes | [docs/evidencias.md](docs/evidencias.md) |
